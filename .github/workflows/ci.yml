@@ -6,6 +6,24 @@ on:
   pull_request:
 
 jobs:
+  runtime-smoke:
+    # Catches a dev-only dependency leaking into the production import path.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: Import the app with runtime dependencies only
+        run: |
+          python - <<'PY'
+          from app.config import Settings
+          from app.factory import create_app
+          app = create_app(Settings(database_url="sqlite:///:memory:", storage_dir="/tmp/di-smoke", auto_create_schema=True))
+          print("app created:", app.title)
+          PY
+
   test:
     runs-on: ubuntu-latest
     steps:
