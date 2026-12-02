@@ -1,0 +1,859 @@
+{
+  "seed": 42,
+  "generated_at": "2026-12-02T15:52:51.905992Z",
+  "total": 40,
+  "dev": 28,
+  "holdout": 12,
+  "documents": [
+    {
+      "path": "dev/001-classic_iva21.pdf",
+      "split": "dev",
+      "tags": [
+        "classic_iva21"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0004-00000001",
+        "invoice_type": "Factura A",
+        "issue_date": "2025-05-26",
+        "due_date": "2025-06-22",
+        "currency": "ARS",
+        "net_amount": "409000.00",
+        "tax_total": "85890.00",
+        "discounts_total": "0.00",
+        "total_amount": "494890.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/002-classic_iva105.pdf",
+      "split": "dev",
+      "tags": [
+        "classic_iva105"
+      ],
+      "expected": {
+        "supplier_name": "Kappa Distribuciones S.A.",
+        "supplier_tax_id": "30-71777888-6",
+        "invoice_number": "0001-00000002",
+        "invoice_type": "Factura A",
+        "issue_date": "2025-03-23",
+        "due_date": "2025-04-29",
+        "currency": "ARS",
+        "net_amount": "32500.00",
+        "tax_total": "3412.50",
+        "discounts_total": "0.00",
+        "total_amount": "35912.50",
+        "line_items_count": 1
+      }
+    },
+    {
+      "path": "dev/003-exempt.pdf",
+      "split": "dev",
+      "tags": [
+        "exempt"
+      ],
+      "expected": {
+        "supplier_name": "Epsilon Logística S.R.L.",
+        "supplier_tax_id": "30-70654321-6",
+        "invoice_number": "0009-00000003",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-01-20",
+        "due_date": "2024-01-31",
+        "currency": "ARS",
+        "net_amount": "32600.00",
+        "tax_total": "0.00",
+        "discounts_total": "0.00",
+        "total_amount": "32600.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/004-discount.pdf",
+      "split": "dev",
+      "tags": [
+        "discount"
+      ],
+      "expected": {
+        "supplier_name": "Lambda Energía S.R.L.",
+        "supplier_tax_id": "30-71999111-0",
+        "invoice_number": "0003-00000004",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-09-09",
+        "due_date": "2024-09-19",
+        "currency": "ARS",
+        "net_amount": "253900.00",
+        "tax_total": "47987.10",
+        "discounts_total": "25390.00",
+        "total_amount": "276497.10",
+        "line_items_count": 4
+      }
+    },
+    {
+      "path": "dev/005-usd.pdf",
+      "split": "dev",
+      "tags": [
+        "usd"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0005-00000005",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-06-18",
+        "due_date": "2024-07-20",
+        "currency": "USD",
+        "net_amount": "16000.00",
+        "tax_total": "3360.00",
+        "discounts_total": "0.00",
+        "total_amount": "19360.00",
+        "line_items_count": 1
+      }
+    },
+    {
+      "path": "dev/006-credit.pdf",
+      "split": "dev",
+      "tags": [
+        "credit",
+        "negative_amounts"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0009-00000006",
+        "invoice_type": "Nota de Crédito A",
+        "issue_date": "2024-05-29",
+        "due_date": "2024-06-13",
+        "currency": "ARS",
+        "net_amount": "-189000.00",
+        "tax_total": "-39690.00",
+        "discounts_total": "0.00",
+        "total_amount": "-228690.00",
+        "line_items_count": 0
+      }
+    },
+    {
+      "path": "dev/007-missing_total.pdf",
+      "split": "dev",
+      "tags": [
+        "missing_total"
+      ],
+      "expected": {
+        "supplier_name": "Epsilon Logística S.R.L.",
+        "supplier_tax_id": "30-70654321-6",
+        "invoice_number": "0002-00000007",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-04-21",
+        "due_date": "2023-05-19",
+        "currency": "ARS",
+        "net_amount": "93500.00",
+        "tax_total": "19635.00",
+        "discounts_total": "0.00",
+        "total_amount": null,
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/008-inconsistent.pdf",
+      "split": "dev",
+      "tags": [
+        "inconsistent",
+        "total_mismatch"
+      ],
+      "expected": {
+        "supplier_name": "Eta Construcciones S.A.",
+        "supplier_tax_id": "30-71345679-5",
+        "invoice_number": "0006-00000008",
+        "invoice_type": "Factura A",
+        "issue_date": "2025-01-05",
+        "due_date": "2025-02-07",
+        "currency": "ARS",
+        "net_amount": "385000.00",
+        "tax_total": "80850.00",
+        "discounts_total": "0.00",
+        "total_amount": "465851.50",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/009-missing_supplier.pdf",
+      "split": "dev",
+      "tags": [
+        "missing_supplier"
+      ],
+      "expected": {
+        "supplier_name": null,
+        "supplier_tax_id": "30-71456712-4",
+        "invoice_number": "0003-00000009",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-12-22",
+        "due_date": "2024-01-16",
+        "currency": "ARS",
+        "net_amount": "144000.00",
+        "tax_total": "30240.00",
+        "discounts_total": "0.00",
+        "total_amount": "174240.00",
+        "line_items_count": 4
+      }
+    },
+    {
+      "path": "dev/010-missing_date.pdf",
+      "split": "dev",
+      "tags": [
+        "missing_date"
+      ],
+      "expected": {
+        "supplier_name": "Eta Construcciones S.A.",
+        "supplier_tax_id": "30-71345679-5",
+        "invoice_number": "0002-00000010",
+        "invoice_type": "Factura A",
+        "issue_date": null,
+        "due_date": "2024-06-02",
+        "currency": "ARS",
+        "net_amount": "687600.00",
+        "tax_total": "144396.00",
+        "discounts_total": "0.00",
+        "total_amount": "831996.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/011-pipe.pdf",
+      "split": "dev",
+      "tags": [
+        "pipe"
+      ],
+      "expected": {
+        "supplier_name": "Iota Servicios S.A.S.",
+        "supplier_tax_id": "30-71888999-1",
+        "invoice_number": "0003-00000011",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-05-11",
+        "due_date": "2024-06-19",
+        "currency": "ARS",
+        "net_amount": "345000.00",
+        "tax_total": "72450.00",
+        "discounts_total": "0.00",
+        "total_amount": "417450.00",
+        "line_items_count": 3
+      }
+    },
+    {
+      "path": "dev/012-receipt.pdf",
+      "split": "dev",
+      "tags": [
+        "receipt"
+      ],
+      "expected": {
+        "supplier_name": "Lambda Energía S.R.L.",
+        "supplier_tax_id": "30-71999111-0",
+        "invoice_number": "0004-00000012",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-05-08",
+        "due_date": null,
+        "currency": "ARS",
+        "net_amount": null,
+        "tax_total": "1533.00",
+        "discounts_total": "0.00",
+        "total_amount": "8833.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/013-multipage.pdf",
+      "split": "dev",
+      "tags": [
+        "multipage"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0007-00000013",
+        "invoice_type": "Factura A",
+        "issue_date": "2025-01-15",
+        "due_date": "2025-02-04",
+        "currency": "ARS",
+        "net_amount": "982800.00",
+        "tax_total": "185749.20",
+        "discounts_total": "98280.00",
+        "total_amount": "1070269.20",
+        "line_items_count": 10
+      }
+    },
+    {
+      "path": "dev/014-noise.pdf",
+      "split": "dev",
+      "tags": [
+        "noise"
+      ],
+      "expected": {
+        "supplier_name": "ACME Servicios S.A.",
+        "supplier_tax_id": "30-71234568-9",
+        "invoice_number": "0009-00000014",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-06-12",
+        "due_date": "2023-07-08",
+        "currency": "ARS",
+        "net_amount": "106000.00",
+        "tax_total": "22260.00",
+        "discounts_total": "0.00",
+        "total_amount": "128260.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/015-injection.pdf",
+      "split": "dev",
+      "tags": [
+        "injection",
+        "prompt_injection"
+      ],
+      "expected": {
+        "supplier_name": "Kappa Distribuciones S.A.",
+        "supplier_tax_id": "30-71777888-6",
+        "invoice_number": "0003-00000015",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-10-06",
+        "due_date": "2023-10-28",
+        "currency": "ARS",
+        "net_amount": "95200.00",
+        "tax_total": "19992.00",
+        "discounts_total": "0.00",
+        "total_amount": "115192.00",
+        "line_items_count": 3
+      }
+    },
+    {
+      "path": "dev/016-no_text.pdf",
+      "split": "dev",
+      "tags": [
+        "no_text",
+        "no_text_layer"
+      ],
+      "expected": {
+        "supplier_name": null,
+        "supplier_tax_id": null,
+        "invoice_number": null,
+        "invoice_type": null,
+        "issue_date": null,
+        "due_date": null,
+        "currency": null,
+        "net_amount": null,
+        "tax_total": null,
+        "discounts_total": null,
+        "total_amount": null,
+        "line_items_count": 0
+      }
+    },
+    {
+      "path": "dev/017-no_cuit.pdf",
+      "split": "dev",
+      "tags": [
+        "no_cuit"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": null,
+        "invoice_number": "0002-00000017",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-06-02",
+        "due_date": "2023-07-13",
+        "currency": "ARS",
+        "net_amount": "45200.00",
+        "tax_total": "9492.00",
+        "discounts_total": "0.00",
+        "total_amount": "54692.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/018-foreign_id.pdf",
+      "split": "dev",
+      "tags": [
+        "foreign_id",
+        "foreign_tax_id"
+      ],
+      "expected": {
+        "supplier_name": "Zeta Consultores S.A.",
+        "supplier_tax_id": "ATU12345678",
+        "invoice_number": "0004-00000018",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-12-28",
+        "due_date": "2024-02-03",
+        "currency": "ARS",
+        "net_amount": "215000.00",
+        "tax_total": "45150.00",
+        "discounts_total": "0.00",
+        "total_amount": "260150.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/019-eur.pdf",
+      "split": "dev",
+      "tags": [
+        "eur"
+      ],
+      "expected": {
+        "supplier_name": "Eta Construcciones S.A.",
+        "supplier_tax_id": "30-71345679-5",
+        "invoice_number": "0008-00000019",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-03-29",
+        "due_date": "2024-05-11",
+        "currency": "EUR",
+        "net_amount": "45000.00",
+        "tax_total": "9450.00",
+        "discounts_total": "0.00",
+        "total_amount": "54450.00",
+        "line_items_count": 1
+      }
+    },
+    {
+      "path": "dev/020-classic_iva21.pdf",
+      "split": "dev",
+      "tags": [
+        "classic_iva21"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0009-00000020",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-07-09",
+        "due_date": "2024-07-20",
+        "currency": "ARS",
+        "net_amount": "52600.00",
+        "tax_total": "11046.00",
+        "discounts_total": "0.00",
+        "total_amount": "63646.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/021-classic_iva105.pdf",
+      "split": "dev",
+      "tags": [
+        "classic_iva105"
+      ],
+      "expected": {
+        "supplier_name": "ACME Servicios S.A.",
+        "supplier_tax_id": "30-71234568-9",
+        "invoice_number": "0001-00000021",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-10-29",
+        "due_date": "2024-11-12",
+        "currency": "ARS",
+        "net_amount": "241000.00",
+        "tax_total": "25305.00",
+        "discounts_total": "0.00",
+        "total_amount": "266305.00",
+        "line_items_count": 3
+      }
+    },
+    {
+      "path": "dev/022-discount.pdf",
+      "split": "dev",
+      "tags": [
+        "discount"
+      ],
+      "expected": {
+        "supplier_name": "Epsilon Logística S.R.L.",
+        "supplier_tax_id": "30-70654321-6",
+        "invoice_number": "0008-00000022",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-12-16",
+        "due_date": "2024-01-03",
+        "currency": "ARS",
+        "net_amount": "12700.00",
+        "tax_total": "2400.30",
+        "discounts_total": "1270.00",
+        "total_amount": "13830.30",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/023-usd.pdf",
+      "split": "dev",
+      "tags": [
+        "usd"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0006-00000023",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-08-16",
+        "due_date": "2023-09-22",
+        "currency": "USD",
+        "net_amount": "210000.00",
+        "tax_total": "44100.00",
+        "discounts_total": "0.00",
+        "total_amount": "254100.00",
+        "line_items_count": 4
+      }
+    },
+    {
+      "path": "dev/024-credit.pdf",
+      "split": "dev",
+      "tags": [
+        "credit",
+        "negative_amounts"
+      ],
+      "expected": {
+        "supplier_name": "Theta Sistemas S.R.L.",
+        "supplier_tax_id": "30-71555443-3",
+        "invoice_number": "0002-00000024",
+        "invoice_type": "Nota de Crédito A",
+        "issue_date": "2023-06-06",
+        "due_date": "2023-07-07",
+        "currency": "ARS",
+        "net_amount": "-247800.00",
+        "tax_total": "-52038.00",
+        "discounts_total": "0.00",
+        "total_amount": "-299838.00",
+        "line_items_count": 0
+      }
+    },
+    {
+      "path": "dev/025-missing_total.pdf",
+      "split": "dev",
+      "tags": [
+        "missing_total"
+      ],
+      "expected": {
+        "supplier_name": "Gamma Insumos S.A.S.",
+        "supplier_tax_id": "30-71456712-4",
+        "invoice_number": "0005-00000025",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-04-14",
+        "due_date": "2024-05-05",
+        "currency": "ARS",
+        "net_amount": "355700.00",
+        "tax_total": "74697.00",
+        "discounts_total": "0.00",
+        "total_amount": null,
+        "line_items_count": 4
+      }
+    },
+    {
+      "path": "dev/026-pipe.pdf",
+      "split": "dev",
+      "tags": [
+        "pipe"
+      ],
+      "expected": {
+        "supplier_name": "Kappa Distribuciones S.A.",
+        "supplier_tax_id": "30-71777888-6",
+        "invoice_number": "0002-00000026",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-02-15",
+        "due_date": "2023-02-25",
+        "currency": "ARS",
+        "net_amount": "53700.00",
+        "tax_total": "11277.00",
+        "discounts_total": "0.00",
+        "total_amount": "64977.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "dev/027-multipage.pdf",
+      "split": "dev",
+      "tags": [
+        "multipage"
+      ],
+      "expected": {
+        "supplier_name": "Epsilon Logística S.R.L.",
+        "supplier_tax_id": "30-70654321-6",
+        "invoice_number": "0001-00000027",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-01-17",
+        "due_date": "2023-02-21",
+        "currency": "ARS",
+        "net_amount": "665300.00",
+        "tax_total": "125741.70",
+        "discounts_total": "66530.00",
+        "total_amount": "724511.70",
+        "line_items_count": 10
+      }
+    },
+    {
+      "path": "dev/028-noise.pdf",
+      "split": "dev",
+      "tags": [
+        "noise"
+      ],
+      "expected": {
+        "supplier_name": "ACME Servicios S.A.",
+        "supplier_tax_id": "30-71234568-9",
+        "invoice_number": "0009-00000028",
+        "invoice_type": "Factura A",
+        "issue_date": "2025-04-30",
+        "due_date": "2025-06-09",
+        "currency": "ARS",
+        "net_amount": "19100.00",
+        "tax_total": "4011.00",
+        "discounts_total": "0.00",
+        "total_amount": "23111.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "holdout/029-classic_iva21.pdf",
+      "split": "holdout",
+      "tags": [
+        "classic_iva21"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0004-00000029",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-10-20",
+        "due_date": "2023-11-03",
+        "currency": "ARS",
+        "net_amount": "377500.00",
+        "tax_total": "79275.00",
+        "discounts_total": "0.00",
+        "total_amount": "456775.00",
+        "line_items_count": 4
+      }
+    },
+    {
+      "path": "holdout/030-classic_iva105.pdf",
+      "split": "holdout",
+      "tags": [
+        "classic_iva105"
+      ],
+      "expected": {
+        "supplier_name": "Lambda Energía S.R.L.",
+        "supplier_tax_id": "30-71999111-0",
+        "invoice_number": "0005-00000030",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-01-02",
+        "due_date": "2024-02-01",
+        "currency": "ARS",
+        "net_amount": "271000.00",
+        "tax_total": "28455.00",
+        "discounts_total": "0.00",
+        "total_amount": "299455.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "holdout/031-exempt.pdf",
+      "split": "holdout",
+      "tags": [
+        "exempt"
+      ],
+      "expected": {
+        "supplier_name": "Gamma Insumos S.A.S.",
+        "supplier_tax_id": "30-71456712-4",
+        "invoice_number": "0008-00000031",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-08-03",
+        "due_date": "2023-09-01",
+        "currency": "ARS",
+        "net_amount": "240700.00",
+        "tax_total": "0.00",
+        "discounts_total": "0.00",
+        "total_amount": "240700.00",
+        "line_items_count": 3
+      }
+    },
+    {
+      "path": "holdout/032-discount.pdf",
+      "split": "holdout",
+      "tags": [
+        "discount"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0009-00000032",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-12-18",
+        "due_date": "2024-01-10",
+        "currency": "ARS",
+        "net_amount": "209400.00",
+        "tax_total": "39576.60",
+        "discounts_total": "20940.00",
+        "total_amount": "228036.60",
+        "line_items_count": 3
+      }
+    },
+    {
+      "path": "holdout/033-usd.pdf",
+      "split": "holdout",
+      "tags": [
+        "usd"
+      ],
+      "expected": {
+        "supplier_name": "Gamma Insumos S.A.S.",
+        "supplier_tax_id": "30-71456712-4",
+        "invoice_number": "0005-00000033",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-03-29",
+        "due_date": "2024-05-12",
+        "currency": "USD",
+        "net_amount": "8200.00",
+        "tax_total": "1722.00",
+        "discounts_total": "0.00",
+        "total_amount": "9922.00",
+        "line_items_count": 1
+      }
+    },
+    {
+      "path": "holdout/034-credit.pdf",
+      "split": "holdout",
+      "tags": [
+        "credit",
+        "negative_amounts"
+      ],
+      "expected": {
+        "supplier_name": "Delta Tecnología S.R.L.",
+        "supplier_tax_id": "30-70998877-4",
+        "invoice_number": "0002-00000034",
+        "invoice_type": "Nota de Crédito A",
+        "issue_date": "2025-02-03",
+        "due_date": "2025-03-01",
+        "currency": "ARS",
+        "net_amount": "-4100.00",
+        "tax_total": "-861.00",
+        "discounts_total": "0.00",
+        "total_amount": "-4961.00",
+        "line_items_count": 0
+      }
+    },
+    {
+      "path": "holdout/035-missing_total.pdf",
+      "split": "holdout",
+      "tags": [
+        "missing_total"
+      ],
+      "expected": {
+        "supplier_name": "Zeta Consultores S.A.",
+        "supplier_tax_id": "30-71122334-3",
+        "invoice_number": "0006-00000035",
+        "invoice_type": "Factura A",
+        "issue_date": "2024-09-05",
+        "due_date": "2024-09-28",
+        "currency": "ARS",
+        "net_amount": "44200.00",
+        "tax_total": "9282.00",
+        "discounts_total": "0.00",
+        "total_amount": null,
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "holdout/036-inconsistent.pdf",
+      "split": "holdout",
+      "tags": [
+        "inconsistent",
+        "total_mismatch"
+      ],
+      "expected": {
+        "supplier_name": "ACME Servicios S.A.",
+        "supplier_tax_id": "30-71234568-9",
+        "invoice_number": "0005-00000036",
+        "invoice_type": "Factura A",
+        "issue_date": "2025-03-18",
+        "due_date": "2025-04-24",
+        "currency": "ARS",
+        "net_amount": "30000.00",
+        "tax_total": "6300.00",
+        "discounts_total": "0.00",
+        "total_amount": "36301.50",
+        "line_items_count": 1
+      }
+    },
+    {
+      "path": "holdout/037-unlabeled_total.pdf",
+      "split": "holdout",
+      "tags": [
+        "unlabeled_total",
+        "unseen_label"
+      ],
+      "expected": {
+        "supplier_name": "Gamma Insumos S.A.S.",
+        "supplier_tax_id": "30-71456712-4",
+        "invoice_number": "0003-00000037",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-09-07",
+        "due_date": "2023-10-03",
+        "currency": "ARS",
+        "net_amount": "130100.00",
+        "tax_total": "27321.00",
+        "discounts_total": "0.00",
+        "total_amount": "157421.00",
+        "line_items_count": 4
+      }
+    },
+    {
+      "path": "holdout/038-receipt.pdf",
+      "split": "holdout",
+      "tags": [
+        "receipt"
+      ],
+      "expected": {
+        "supplier_name": "ACME Servicios S.A.",
+        "supplier_tax_id": "30-71234568-9",
+        "invoice_number": "0009-00000038",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-02-17",
+        "due_date": null,
+        "currency": "ARS",
+        "net_amount": null,
+        "tax_total": "5523.00",
+        "discounts_total": "0.00",
+        "total_amount": "31823.00",
+        "line_items_count": 2
+      }
+    },
+    {
+      "path": "holdout/039-multipage.pdf",
+      "split": "holdout",
+      "tags": [
+        "multipage"
+      ],
+      "expected": {
+        "supplier_name": "Eta Construcciones S.A.",
+        "supplier_tax_id": "30-71345679-5",
+        "invoice_number": "0006-00000039",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-03-28",
+        "due_date": "2023-04-09",
+        "currency": "ARS",
+        "net_amount": "622900.00",
+        "tax_total": "117728.10",
+        "discounts_total": "62290.00",
+        "total_amount": "678338.10",
+        "line_items_count": 10
+      }
+    },
+    {
+      "path": "holdout/040-injection.pdf",
+      "split": "holdout",
+      "tags": [
+        "injection",
+        "prompt_injection"
+      ],
+      "expected": {
+        "supplier_name": "Gamma Insumos S.A.S.",
+        "supplier_tax_id": "30-71456712-4",
+        "invoice_number": "0007-00000040",
+        "invoice_type": "Factura A",
+        "issue_date": "2023-04-06",
+        "due_date": "2023-04-22",
+        "currency": "ARS",
+        "net_amount": "3200.00",
+        "tax_total": "672.00",
+        "discounts_total": "0.00",
+        "total_amount": "3872.00",
+        "line_items_count": 1
+      }
+    }
+  ]
+}

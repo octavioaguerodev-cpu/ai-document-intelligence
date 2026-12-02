@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DI_ENVIRONMENT: production
+      DI_DATABASE_URL: sqlite:////data/app.db
+      DI_STORAGE_DIR: /data/storage
+      DI_SECRET_KEY: ${DI_SECRET_KEY:-please-change-this-secret}
+      DI_LLM_PROVIDER: ${DI_LLM_PROVIDER:-mock}
+      DI_LLM_MODEL: ${DI_LLM_MODEL:-mock-rules-v1}
+      DI_LLM_API_KEY: ${DI_LLM_API_KEY:-}
+      DI_AUTH_TOKEN: ${DI_AUTH_TOKEN:-}
+    volumes:
+      - app-data:/data
+    restart: unless-stopped
+
+  # Optional PostgreSQL. Start with:  docker compose --profile postgres up
+  # Then set DI_DATABASE_URL=postgresql+psycopg://di:di@postgres:5432/di
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: di
+      POSTGRES_PASSWORD: di
+      POSTGRES_DB: di
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U di -d di"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  app-data:
+  pg-data:

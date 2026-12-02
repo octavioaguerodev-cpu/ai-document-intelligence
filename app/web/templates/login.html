@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · AI Document Intelligence</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <h1>AI Document Intelligence</h1>
+    <p class="muted">Ingresá el token de acceso configurado en <code>DI_AUTH_TOKEN</code>.</p>
+    {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <input type="hidden" name="next" value="{{ next or '/' }}">
+      <label for="token">Token</label>
+      <input id="token" name="token" type="password" required autofocus>
+      <button class="btn btn-primary" type="submit">Ingresar</button>
+    </form>
+  </main>
+</body>
+</html>

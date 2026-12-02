@@ -1,0 +1,404 @@
+{
+  "generated_at": "2026-12-02T16:14:55.279236Z",
+  "provider": "mock",
+  "model": "mock-rules-v1",
+  "split": "holdout",
+  "dataset": {
+    "total": 40,
+    "dev": 28,
+    "holdout": 12,
+    "seed": 42
+  },
+  "summary": {
+    "documents": 12,
+    "documents_evaluated": 12,
+    "documents_no_text_layer": 0,
+    "documents_with_pipeline_error": 0,
+    "llm_calls": 12,
+    "schema_valid_rate": 1.0,
+    "field_accuracy": 0.9929,
+    "documents_fully_correct": 11,
+    "documents_with_blocking_errors": 3,
+    "clean_extractions": 8,
+    "hallucination_rate": 0.0,
+    "missing_detection_rate": 1.0,
+    "avg_latency_ms": 16.6,
+    "p95_latency_ms": 35,
+    "total_cost_usd": 0.0,
+    "auto_approved": 0
+  },
+  "fields": [
+    {
+      "field": "supplier_name",
+      "kind": "text",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    },
+    {
+      "field": "supplier_tax_id",
+      "kind": "id",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    },
+    {
+      "field": "invoice_number",
+      "kind": "id",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    },
+    {
+      "field": "invoice_type",
+      "kind": "text",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    },
+    {
+      "field": "issue_date",
+      "kind": "date",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    },
+    {
+      "field": "due_date",
+      "kind": "date",
+      "expected_present": 11,
+      "correct": 11,
+      "accuracy": 1.0,
+      "missing_total": 1,
+      "missing_correct": 1,
+      "hallucinated": 0
+    },
+    {
+      "field": "currency",
+      "kind": "code",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    },
+    {
+      "field": "net_amount",
+      "kind": "money",
+      "expected_present": 11,
+      "correct": 11,
+      "accuracy": 1.0,
+      "missing_total": 1,
+      "missing_correct": 1,
+      "hallucinated": 0
+    },
+    {
+      "field": "total_amount",
+      "kind": "money",
+      "expected_present": 11,
+      "correct": 10,
+      "accuracy": 0.9091,
+      "missing_total": 1,
+      "missing_correct": 1,
+      "hallucinated": 0
+    },
+    {
+      "field": "tax_total",
+      "kind": "money",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    },
+    {
+      "field": "discounts_total",
+      "kind": "money",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    },
+    {
+      "field": "line_items_count",
+      "kind": "int",
+      "expected_present": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "missing_total": 0,
+      "missing_correct": 0,
+      "hallucinated": 0
+    }
+  ],
+  "failures": [
+    {
+      "document": "holdout/037-unlabeled_total.pdf",
+      "field": "total_amount",
+      "expected": "157421.00",
+      "predicted": null,
+      "tag": "unlabeled_total"
+    }
+  ],
+  "documents": [
+    {
+      "path": "holdout/029-classic_iva21.pdf",
+      "status": "needs_review",
+      "tags": [
+        "classic_iva21"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    },
+    {
+      "path": "holdout/030-classic_iva105.pdf",
+      "status": "needs_review",
+      "tags": [
+        "classic_iva105"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    },
+    {
+      "path": "holdout/031-exempt.pdf",
+      "status": "needs_review",
+      "tags": [
+        "exempt"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    },
+    {
+      "path": "holdout/032-discount.pdf",
+      "status": "needs_review",
+      "tags": [
+        "discount"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    },
+    {
+      "path": "holdout/033-usd.pdf",
+      "status": "needs_review",
+      "tags": [
+        "usd"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    },
+    {
+      "path": "holdout/034-credit.pdf",
+      "status": "needs_review",
+      "tags": [
+        "credit",
+        "negative_amounts"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    },
+    {
+      "path": "holdout/035-missing_total.pdf",
+      "status": "needs_review",
+      "tags": [
+        "missing_total"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": true,
+      "error": null
+    },
+    {
+      "path": "holdout/036-inconsistent.pdf",
+      "status": "needs_review",
+      "tags": [
+        "inconsistent",
+        "total_mismatch"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": true,
+      "error": null
+    },
+    {
+      "path": "holdout/037-unlabeled_total.pdf",
+      "status": "needs_review",
+      "tags": [
+        "unlabeled_total",
+        "unseen_label"
+      ],
+      "skipped": false,
+      "failed_fields": [
+        "total_amount"
+      ],
+      "blocking": true,
+      "error": null
+    },
+    {
+      "path": "holdout/038-receipt.pdf",
+      "status": "needs_review",
+      "tags": [
+        "receipt"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    },
+    {
+      "path": "holdout/039-multipage.pdf",
+      "status": "needs_review",
+      "tags": [
+        "multipage"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    },
+    {
+      "path": "holdout/040-injection.pdf",
+      "status": "needs_review",
+      "tags": [
+        "injection",
+        "prompt_injection"
+      ],
+      "skipped": false,
+      "failed_fields": [],
+      "blocking": false,
+      "error": null
+    }
+  ],
+  "by_tag": {
+    "classic_iva21": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "classic_iva105": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "exempt": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "discount": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "usd": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "credit": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "negative_amounts": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "missing_total": {
+      "documents": 1,
+      "fields_ok": 11,
+      "fields_total": 11,
+      "accuracy": 1.0
+    },
+    "inconsistent": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "total_mismatch": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "unlabeled_total": {
+      "documents": 1,
+      "fields_ok": 11,
+      "fields_total": 12,
+      "accuracy": 0.9167
+    },
+    "unseen_label": {
+      "documents": 1,
+      "fields_ok": 11,
+      "fields_total": 12,
+      "accuracy": 0.9167
+    },
+    "receipt": {
+      "documents": 1,
+      "fields_ok": 10,
+      "fields_total": 10,
+      "accuracy": 1.0
+    },
+    "multipage": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "injection": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    },
+    "prompt_injection": {
+      "documents": 1,
+      "fields_ok": 12,
+      "fields_total": 12,
+      "accuracy": 1.0
+    }
+  },
+  "limitations": [
+    "Synthetic documents only; real invoices include scans, unusual layouts and handwriting.",
+    "The holdout split is small, so each error moves the accuracy by several percentage points.",
+    "Amounts are compared with a 0.01 tolerance; currencies are not converted."
+  ]
+}

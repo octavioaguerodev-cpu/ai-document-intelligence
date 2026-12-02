@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check app scripts tests
+
+      - name: Unit and integration tests
+        run: python -m pytest --cov=app --cov-report=term-missing
+
+      - name: Generate synthetic dataset
+        run: python -m scripts.generate_dataset
+
+      - name: Evaluation (mock provider, holdout split)
+        run: python -m scripts.run_eval --split holdout
+
+      - name: Upload evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-report
+          path: |
+            eval/report.json
+            eval/report.md

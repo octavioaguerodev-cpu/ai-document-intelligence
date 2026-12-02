@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Métricas · {{ settings.app_name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <a href="/" class="back">← Documentos</a>
+    <h1>Métricas y evaluación</h1>
+    <p class="lede">Operación del MVP y resultados del set de evaluación sintético.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/api/export.csv">Exportar CSV</a>
+    <a class="btn" href="/api/export.json">Exportar JSON</a>
+  </div>
+</div>
+
+<section class="stats">
+  <div class="stat"><span class="stat-value">{{ operational.documents_total }}</span><span class="stat-label">Documentos</span></div>
+  <div class="stat"><span class="stat-value">{{ operational.documents_by_status.get('needs_review', 0) }}</span><span class="stat-label">Para revisar</span></div>
+  <div class="stat"><span class="stat-value">{{ operational.documents_by_status.get('approved', 0) }}</span><span class="stat-label">Aprobados</span></div>
+  <div class="stat"><span class="stat-value">{{ exported_count }}</span><span class="stat-label">Exportables</span></div>
+  <div class="stat"><span class="stat-value">{{ operational.latency_ms_p50 }}</span><span class="stat-label">Latencia p50 (ms)</span></div>
+  <div class="stat"><span class="stat-value">${{ operational.cost_usd_total }}</span><span class="stat-label">Costo acumulado</span></div>
+</section>
+
+{% if evaluation %}
+<section class="card">
+  <div class="card-head">
+    <h2>Evaluación del modelo</h2>
+    <span class="chip">{{ evaluation.provider }} · {{ evaluation.model }} · split {{ evaluation.split }}</span>
+  </div>
+  <div class="stats inside">
+    <div class="stat"><span class="stat-value">{{ (evaluation.summary.schema_valid_rate * 100)|round(1) }}%</span><span class="stat-label">JSON/schema válido</span></div>
+    <div class="stat"><span class="stat-value">{{ ((evaluation.summary.documents_fully_correct / evaluation.summary.documents) * 100)|round(1) if evaluation.summary.documents else 0 }}%</span><span class="stat-label">Documentos 100% correctos</span></div>
+    <div class="stat"><span class="stat-value">{{ (evaluation.summary.hallucination_rate * 100)|round(1) }}%</span><span class="stat-label">Valores inventados</span></div>
+    <div class="stat"><span class="stat-value">{{ (evaluation.summary.missing_detection_rate * 100)|round(1) }}%</span><span class="stat-label">Faltantes detectados</span></div>
+    <div class="stat"><span class="stat-value">{{ evaluation.summary.avg_latency_ms }}</span><span class="stat-label">Latencia media (ms)</span></div>
+    <div class="stat"><span class="stat-value">{{ evaluation.summary.p95_latency_ms }}</span><span class="stat-label">Latencia p95 (ms)</span></div>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr><th>Campo</th><th class="num">Presente en GT</th><th class="num">Correctos</th><th class="num">Exactitud</th><th class="num">Faltantes OK</th><th class="num">Inventados</th></tr>
+    </thead>
+    <tbody>
+      {% for row in evaluation.fields %}
+      <tr>
+        <td><code>{{ row.field }}</code></td>
+        <td class="num">{{ row.expected_present }}</td>
+        <td class="num">{{ row.correct }}</td>
+        <td class="num"><strong>{{ (row.accuracy * 100)|round(1) }}%</strong></td>
+        <td class="num">{{ row.missing_correct }}/{{ row.missing_total }}</td>
+        <td class="num">{% if row.hallucinated %}<span class="chip danger">{{ row.hallucinated }}</span>{% else %}0{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if evaluation.failures %}
+  <div class="failures">
+    <h3>Fallos representativos</h3>
+    <table class="table compact">
+      <thead><tr><th>Documento</th><th>Campo</th><th>Esperado</th><th>Extraído</th><th>Etiqueta</th></tr></thead>
+      <tbody>
+        {% for failure in evaluation.failures[:15] %}
+        <tr>
+          <td>{{ failure.document }}</td>
+          <td><code>{{ failure.field }}</code></td>
+          <td>{{ failure.expected if failure.expected is not none else '—' }}</td>
+          <td>{{ failure.predicted if failure.predicted is not none else 'null' }}</td>
+          <td class="muted">{{ failure.tag }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <p class="fineprint">
+    Reporte generado el {{ evaluation.generated_at }} sobre {{ evaluation.dataset.total }} documentos
+    sintéticos ({{ evaluation.dataset.holdout }} en holdout). El tamaño muestral es chico: un error mueve
+    varios puntos porcentuales.
+  </p>
+</section>
+{% else %}
+<section class="card">
+  <h2>Sin reporte de evaluación</h2>
+  <p class="muted">Generá el dataset y corré la evaluación:</p>
+  <pre class="codeblock">python -m scripts.generate_dataset
+python -m scripts.run_eval --split holdout</pre>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Señales operativas</h2>
+    <span class="chip">{{ operational.extractions_total }} extracciones</span>
+  </div>
+  <div class="two-col">
+    <div>
+      <h3>Flags más frecuentes</h3>
+      {% if operational.flags_by_code %}
+      <table class="table compact">
+        <thead><tr><th>Código</th><th class="num">Veces</th></tr></thead>
+        <tbody>
+          {% for code, count in operational.flags_by_code.items() %}
+          <tr><td><code>{{ code }}</code></td><td class="num">{{ count }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">Todavía no hay flags registrados.</p>
+      {% endif %}
+    </div>
+    <div>
+      <h3>Salud del pipeline</h3>
+      <table class="table compact">
+        <tbody>
+          <tr><td>Schema válido</td><td class="num">{{ (operational.schema_valid_rate * 100)|round(1) if operational.schema_valid_rate is not none else '—' }}%</td></tr>
+          <tr><td>Con correcciones humanas</td><td class="num">{{ operational.documents_with_corrections }}</td></tr>
+          <tr><td>Latencia p95</td><td class="num">{{ operational.latency_ms_p95 }} ms</td></tr>
+          <tr><td>Proveedor</td><td class="num">{{ provider_name }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

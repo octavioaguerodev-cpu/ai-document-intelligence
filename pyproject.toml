@@ -1,0 +1,70 @@
+[project]
+name = "ai-document-intelligence"
+version = "0.1.0"
+description = "AI-assisted invoice extraction with deterministic validation and human review"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-multipart>=0.0.9",
+    "jinja2>=3.1",
+    "pymupdf>=1.24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "httpx>=0.27",
+    "ruff>=0.5",
+]
+postgres = ["psycopg[binary]>=3.1"]
+
+[project.scripts]
+di = "app.cli:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*", "scripts*"]
+
+[tool.setuptools.package-data]
+"app.web" = ["templates/**/*.html", "static/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".venv", "eval/dataset", "migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4", "RUF"]
+ignore = [
+    "E501",
+    # FastAPI's dependency-injection idiom is exactly this pattern.
+    "B008",
+    # Spanish comments and UI strings legitimately use en dashes and accents.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+markers = [
+    "slow: marks tests that run the full pipeline",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/web/*", "app/cli.py"]
