@@ -341,8 +341,10 @@ All settings use the `DI_` prefix and can be set via environment or `.env`.
 | `DI_AUTH_TOKEN` | — | enables bearer auth + UI login |
 | `DI_REVIEWER_NAME` | `demo-reviewer` | recorded in reviews and audit |
 
-Schema migrations: `alembic upgrade head` (the initial revision is committed). The app also creates
-tables at startup when `DI_AUTO_CREATE_SCHEMA=true`, which is convenient for the demo.
+Schema migrations: `alembic upgrade head` from an empty database with
+`DI_AUTO_CREATE_SCHEMA=false`. The demo bootstrap (`python -m app.cli ...`) and the default
+configuration use SQLAlchemy's `create_all` so a fresh checkout runs with one command; do not mix the
+two paths on the same database.
 
 ## Tests
 
