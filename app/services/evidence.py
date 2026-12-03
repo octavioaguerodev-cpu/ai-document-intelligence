@@ -4,6 +4,13 @@ The model returns an excerpt; the model does *not* get to decide coordinates.
 Searching the real page text keeps the "show me where" promise honest: if the
 excerpt is not in the document, no highlight is produced and the field is
 flagged for missing evidence.
+
+Precision matters more than recall here. Text extraction with ``sort=True``
+merges same-line columns using long runs of spaces (for example
+``Domicilio: ...            Comprobante Nro: 0004-00000029``). An excerpt that
+spans two columns cannot be searched literally, so the locator falls back to
+the normalized field value. Truncated prefixes are only a last resort and must
+be long enough not to match an unrelated label like the address.
 """
 
 from __future__ import annotations
@@ -29,6 +36,9 @@ _STANDARD_FIELDS = (
 )
 
 _AMOUNT_FIELDS = frozenset({"net_amount", "total_amount"})
+
+# A truncated candidate shorter than this can match the wrong column.
+_MIN_PREFIX_LENGTH = 40
 
 
 def _scrub_candidate(text: str) -> str:
@@ -103,35 +113,75 @@ class EvidenceLocator:
             candidates = _candidates_for(field, invoice)
             if not candidates:
                 continue
-            found = self._search(candidates, preferred_page)
-            if found is None:
+            result = self._search(candidates, preferred_page)
+            if result is None:
                 continue
-            page_number, rect = found
+            (page_number, rect), matched = result
+            original = existing.excerpt if existing and existing.excerpt else None
+            # Keep the model's excerpt when it was actually found; otherwise use
+            # the precise value that matched (never the merged multi-column line).
+            excerpt = (
+                original if (original and _scrub_candidate(original) == matched) else matched
+            )
             invoice.field_evidence[field] = Evidence(
                 page=page_number,
-                excerpt=(existing.excerpt if existing and existing.excerpt else candidates[0])[:300],
+                excerpt=excerpt[:300],
                 bbox=[round(rect.x0, 2), round(rect.y0, 2), round(rect.x1, 2), round(rect.y1, 2)],
             )
         return invoice
 
     def _search(
         self, candidates: list[str], preferred_page: int | None
-    ) -> tuple[int, pymupdf.Rect] | None:
+    ) -> tuple[tuple[int, pymupdf.Rect], str] | None:
         pages = list(self._document)
         if preferred_page and 1 <= preferred_page <= len(pages):
             ordered = [pages[preferred_page - 1], *pages[: preferred_page - 1], *pages[preferred_page:]]
         else:
             ordered = pages
 
+        # Pass 1: full candidates, in order of precision (excerpt, raw value,
+        # normalized value). This is what fixes the "address vs invoice number"
+        # case: the merged excerpt fails literally, then the number matches.
         for candidate in candidates:
-            for attempt in (candidate, candidate[:40], candidate[:20]):
-                if len(attempt) < 3:
+            found = self._find(candidate, ordered)
+            if found is not None:
+                return found, candidate
+
+        # Pass 2: conservative prefixes for long excerpts, only after every
+        # full candidate failed. 40+ characters avoid matching a label prefix.
+        for candidate in candidates:
+            if len(candidate) < 80:
+                continue
+            for length in (80, 48):
+                attempt = candidate[:length].strip()
+                if len(attempt) < _MIN_PREFIX_LENGTH or attempt == candidate:
                     continue
-                for page in ordered:
-                    try:
-                        rects = page.search_for(attempt)
-                    except Exception:
-                        continue
-                    if rects:
-                        return page.number + 1, rects[0]
+                found = self._find(attempt, ordered)
+                if found is not None:
+                    return found, attempt
+        return None
+
+    @staticmethod
+    def _normalize_match(text: str) -> str:
+        return re.sub(r"\s+", " ", text).strip().casefold()
+
+    @classmethod
+    def _find(cls, text: str, pages: list[pymupdf.Page]) -> tuple[int, pymupdf.Rect] | None:
+        needle = cls._normalize_match(text)
+        for page in pages:
+            try:
+                rects = page.search_for(text)
+            except Exception:
+                continue
+            # A needle that spans two columns returns one rect per column
+            # (address + invoice number). That is ambiguous: prefer the precise
+            # candidate that comes next instead of highlighting the first column.
+            if len(rects) != 1:
+                continue
+            rect = rects[0]
+            # Guard against partial matches: the text inside the rect must
+            # actually contain the needle.
+            if needle not in cls._normalize_match(page.get_textbox(rect)):
+                continue
+            return page.number + 1, rect
         return None

@@ -51,7 +51,7 @@
         </q-item>
       </q-list>
 
-      <div class="absolute-bottom q-pa-md text-caption text-grey-7">
+      <div class="absolute-bottom q-pa-md text-caption drawer-caption">
         <div v-if="session.reviewer">Revisor: {{ session.reviewer }}</div>
         <div>{{ provider }}</div>
       </div>

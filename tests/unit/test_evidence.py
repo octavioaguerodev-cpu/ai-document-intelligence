@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
+import pymupdf
+
 from app.domain import Invoice
 from app.services.evidence import EvidenceLocator
 from tests.conftest import make_pdf
@@ -44,3 +46,38 @@ def test_locator_prefers_the_model_page_when_searching():
         locator.locate(invoice)
     assert invoice.field_evidence["total_amount"].page == 1
     assert invoice.field_evidence["total_amount"].bbox
+
+
+def test_locator_does_not_highlight_the_address_for_an_invoice_number():
+    """Regression: merged columns made the locator match the address.
+
+    With ``get_text(sort=True)`` the Domicilio and Comprobante columns share a
+    line. A 20-character prefix of that merged excerpt used to match the
+    address; the number must be located instead.
+    """
+    excerpt = "Domicilio: Av. Corrientes 1234, CABA Comprobante Nro: 0001-00000123"
+    invoice = Invoice(
+        invoice_number="0001-00000123",
+        supplier_name="ACME Servicios S.A.",
+        field_evidence={"invoice_number": {"page": None, "excerpt": excerpt}},
+    )
+    data = make_pdf()
+
+    with EvidenceLocator(data) as locator:
+        locator.locate(invoice)
+
+    evidence = invoice.field_evidence["invoice_number"]
+    assert evidence.bbox is not None
+    # The stored excerpt is the precise value, not the merged multi-column line.
+    assert "Domicilio" not in (evidence.excerpt or "")
+    assert evidence.excerpt == "0001-00000123"
+
+    document = pymupdf.open(stream=data, filetype="pdf")
+    try:
+        expected = document[0].search_for("0001-00000123")[0]
+        stored = pymupdf.Rect(evidence.bbox)
+        assert abs(stored.x0 - expected.x0) < 1
+        assert abs(stored.y0 - expected.y0) < 1
+        assert "Domicilio" not in document[0].get_textbox(stored)
+    finally:
+        document.close()

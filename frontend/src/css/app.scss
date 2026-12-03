@@ -71,6 +71,37 @@ body {
   background: #1e1e1e;
 }
 
+.body--dark .q-drawer .q-item {
+  color: #e0e0e0;
+}
+
+.body--dark .q-drawer .q-item--active {
+  color: #90caf9;
+  background: rgba(144, 202, 249, 0.12);
+}
+
+.body--dark .q-drawer .q-item__label--header {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.body--dark .drawer-caption {
+  color: #b0bec5;
+}
+
+.drawer-caption {
+  color: #546e7a;
+}
+
+.body--dark .q-field__messages,
+.body--dark .q-field--error .q-field__label,
+.body--dark .totals-cell.negative .value {
+  color: #ff8a80;
+}
+
+.body--dark .totals-cell .caption {
+  color: #90a4ae;
+}
+
 .field-label {
   font-size: 12px;
   font-weight: 600;
