@@ -61,6 +61,7 @@ def summary(document: Document) -> dict[str, Any]:
         "errors": _count_severity(flags, "error"),
         "warnings": _count_severity(flags, "warning"),
         "error_code": document.error_code,
+        "error_message": document.error_message,
     }
 
 

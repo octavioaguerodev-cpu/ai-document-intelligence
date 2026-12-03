@@ -234,6 +234,16 @@ def approve_document(
 ):
     document = _get_or_404(session, document_id)
     try:
+        if payload.data:
+            apply_corrections(
+                session,
+                document,
+                settings=state.settings,
+                reviewer=reviewer,
+                payload=payload.data,
+                notes=payload.notes,
+                trace_id=trace_id(request),
+            )
         approve(
             session,
             document,

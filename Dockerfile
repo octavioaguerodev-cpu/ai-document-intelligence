@@ -1,3 +1,21 @@
+# syntax=docker/dockerfile:1
+
+# --------------------------------------------------------------------------
+# Frontend: build the Quasar SPA and hand the static files to the runtime image
+# --------------------------------------------------------------------------
+FROM node:22-alpine AS frontend
+
+WORKDIR /frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+RUN npm run build
+
+# --------------------------------------------------------------------------
+# Runtime: Python + FastAPI, serving both the API and the SPA
+# --------------------------------------------------------------------------
 FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -16,15 +34,18 @@ COPY migrations ./migrations
 COPY alembic.ini ./
 
 RUN pip install ".[postgres]" \
-    && mkdir -p /data/storage \
+    && mkdir -p /data/storage /app/frontend \
     && chown -R app:app /app /data
+
+COPY --from=frontend --chown=app:app /frontend/dist ./frontend/dist
 
 USER app
 
 ENV DI_DATABASE_URL=sqlite:////data/app.db \
     DI_STORAGE_DIR=/data/storage \
     DI_ENVIRONMENT=production \
-    DI_AUTO_CREATE_SCHEMA=true
+    DI_AUTO_CREATE_SCHEMA=true \
+    DI_SPA_DIR=/app/frontend/dist
 
 EXPOSE 8000
 

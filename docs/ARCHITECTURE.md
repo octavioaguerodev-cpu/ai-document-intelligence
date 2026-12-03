@@ -29,7 +29,7 @@ app/
 
 | Component | Owns | Must not |
 |---|---|---|
-| `api/` / `web/` | transport, validation of user input, rendering | business rules |
+| `api/` / `web/` / `frontend/` | transport, validation of user input, rendering | business rules |
 | `ingest` | file acceptance, dedupe, storage, upload audit | parsing content beyond validation |
 | `pdf` | safety checks, text extraction, page images | business decisions |
 | `llm/` | talking to a model, prompt versioning, JSON parsing | normalization or validation |
@@ -37,6 +37,18 @@ app/
 | `validation` | deterministic rules and blocking decisions | mutating extracted data |
 | `extraction` | orchestration, retries, persistence, state transitions | HTTP or HTML |
 | `review` | human decisions, correction diffs, audit | model calls |
+
+## Presentation
+
+Two clients share the same services:
+
+- **Classic UI (`/`)** — Jinja2 + HTMX, rendered by `app/web`, calling the service layer in-process.
+- **SPA (`/app`)** — Vue 3 + Quasar, calling `/api`. FastAPI mounts `frontend/dist/assets` and returns
+  `index.html` for any other `/app/*` path (history-mode fallback). In development, Vite proxies `/api`
+  to the backend, so both origins are the same for cookies.
+
+Both end at the same `documents` state machine, validation rules and review service. The SPA does not
+reimplement business rules; it sends strings and the API normalizes them.
 
 ## Request sequence
 

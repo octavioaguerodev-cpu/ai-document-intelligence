@@ -7,12 +7,13 @@ import uuid
 from contextlib import asynccontextmanager
 from urllib.parse import quote
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app import __version__
+from app.api.auth import router as auth_router
 from app.api.routes import router as api_router
 from app.config import Settings
 from app.db import Database
@@ -28,6 +29,8 @@ PUBLIC_PREFIXES = (
     "/api/docs",
     "/openapi.json",
     "/favicon.ico",
+    "/app",
+    "/api/auth/session",
 )
 
 # The document viewer is embedded in a same-origin iframe, so frames must be
@@ -72,8 +75,10 @@ def create_app(
     )
     app.state.ctx = state
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    app.include_router(auth_router)
     app.include_router(api_router)
     app.include_router(web_router)
+    _register_spa(app, settings)
 
     @app.middleware("http")
     async def trace_middleware(request: Request, call_next):
@@ -130,3 +135,50 @@ def create_app(
 
     app.state.settings = settings
     return app
+
+
+def _register_spa(app: FastAPI, settings: Settings) -> None:
+    """Serve the built Quasar SPA at /app with history-mode fallback.
+
+    The SPA and the classic Jinja UI coexist on purpose: the migration can be
+    incremental and the old UI keeps working at ``/``.
+    """
+    dist = settings.spa_dir
+    index = dist / "index.html"
+
+    if not index.is_file():
+
+        @app.get("/app", include_in_schema=False)
+        @app.get("/app/{path:path}", include_in_schema=False)
+        def spa_not_built(path: str = ""):
+            return JSONResponse(
+                {
+                    "detail": (
+                        "The SPA is not built. Run `cd frontend && npm install && npm run build`."
+                    )
+                },
+                status_code=503,
+            )
+
+        return
+
+    assets = dist / "assets"
+    if assets.is_dir():
+        app.mount("/app/assets", StaticFiles(directory=str(assets)), name="spa-assets")
+
+    root = dist.resolve()
+
+    @app.get("/app", include_in_schema=False)
+    def spa_root():
+        return RedirectResponse("/app/", status_code=307)
+
+    @app.get("/app/{path:path}", include_in_schema=False)
+    def spa_entry(path: str):
+        if path:
+            candidate = (root / path).resolve()
+            if not candidate.is_relative_to(root):
+                raise HTTPException(status_code=404)
+            if candidate.is_file():
+                return FileResponse(candidate)
+        # Vue Router history mode: unknown paths render the app shell.
+        return FileResponse(index)

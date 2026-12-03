@@ -68,6 +68,7 @@ class DocumentSummary(BaseModel):
     errors: int = 0
     warnings: int = 0
     error_code: str | None = None
+    error_message: str | None = None
 
 
 class DocumentDetail(DocumentSummary):
@@ -98,6 +99,9 @@ class ApprovalRequest(BaseModel):
     force: bool = False
     force_reason: str | None = None
     notes: str | None = None
+    # Optional corrections applied atomically before approving. Without this,
+    # a client would need PUT /review followed by POST /approve (non-atomic).
+    data: dict[str, Any] | None = None
 
 
 class RejectionRequest(BaseModel):

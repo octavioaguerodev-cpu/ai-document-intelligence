@@ -59,6 +59,8 @@ class Settings(BaseSettings):
 
     # Where the evaluation script leaves its report, surfaced by /metrics
     eval_report_path: Path = Path("eval/report.json")
+    # Built Quasar SPA. Served at /app when the directory exists.
+    spa_dir: Path = Path("frontend/dist")
 
     # Security
     secret_key: str = "dev-only-insecure-secret-change-me"

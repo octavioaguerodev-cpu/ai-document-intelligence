@@ -25,6 +25,18 @@ from app.models import Document, Review
 from app.repository import find_duplicate, upsert_review
 from app.services import audit
 from app.services.extraction import ExtractionPipeline, PipelineOutcome
+from app.services.normalization import (
+    canonical_amount,
+    canonical_quantity,
+    clean_text,
+    normalize_currency,
+    normalize_invoice_number,
+    normalize_invoice_type,
+    normalize_tax_id,
+    parse_amount,
+    parse_date,
+    parse_rate,
+)
 from app.services.status import InvalidTransition, transition
 from app.services.validation import ValidationContext, validate_invoice
 
@@ -100,6 +112,133 @@ def _coerce_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in payload.items() if key in allowed}
 
 
+TEXT_FIELDS = {
+    "supplier_name": lambda value: clean_text(value),
+    "invoice_number": normalize_invoice_number,
+    "invoice_type": normalize_invoice_type,
+}
+DATE_FIELDS = {"issue_date", "due_date"}
+MONEY_FIELDS = {"net_amount", "total_amount"}
+
+
+def _normalize_taxes(value: Any) -> list[dict[str, Any]]:
+    if value in (None, ""):
+        return []
+    if not isinstance(value, list):
+        raise ReviewError("'taxes' must be a list.")
+    taxes: list[dict[str, Any]] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, dict):
+            raise ReviewError(f"taxes[{index}] must be an object.")
+        rate_raw, amount_raw = item.get("rate"), item.get("amount")
+        rate = parse_rate(rate_raw) if rate_raw not in (None, "") else None
+        amount = parse_amount(amount_raw) if amount_raw not in (None, "") else None
+        if rate_raw not in (None, "") and rate is None:
+            raise ReviewError(f"taxes[{index}].rate is not a valid rate.")
+        if amount_raw not in (None, "") and amount is None:
+            raise ReviewError(f"taxes[{index}].amount is not a valid amount.")
+        taxes.append(
+            {
+                "tax_type": clean_text(item.get("tax_type"), max_length=60),
+                "rate": f"{rate:f}" if rate is not None else None,
+                "amount": canonical_amount(amount),
+            }
+        )
+    return taxes
+
+
+def _normalize_discounts(value: Any) -> list[dict[str, Any]]:
+    if value in (None, ""):
+        return []
+    if not isinstance(value, list):
+        raise ReviewError("'discounts' must be a list.")
+    discounts: list[dict[str, Any]] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, dict):
+            raise ReviewError(f"discounts[{index}] must be an object.")
+        amount_raw = item.get("amount")
+        amount = parse_amount(amount_raw) if amount_raw not in (None, "") else None
+        if amount_raw not in (None, "") and amount is None:
+            raise ReviewError(f"discounts[{index}].amount is not a valid amount.")
+        discounts.append(
+            {
+                "description": clean_text(item.get("description"), max_length=120),
+                "amount": canonical_amount(amount),
+            }
+        )
+    return discounts
+
+
+def _normalize_line_items(value: Any) -> list[dict[str, Any]]:
+    if value in (None, ""):
+        return []
+    if not isinstance(value, list):
+        raise ReviewError("'line_items' must be a list.")
+    items: list[dict[str, Any]] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, dict):
+            raise ReviewError(f"line_items[{index}] must be an object.")
+        description = clean_text(item.get("description"), max_length=200)
+        quantity = parse_amount(item.get("quantity")) if item.get("quantity") not in (None, "") else None
+        unit_price = (
+            parse_amount(item.get("unit_price")) if item.get("unit_price") not in (None, "") else None
+        )
+        amount = parse_amount(item.get("amount")) if item.get("amount") not in (None, "") else None
+        if not description and amount is None:
+            continue
+        items.append(
+            {
+                "description": description or f"Item {index + 1}",
+                "quantity": canonical_quantity(quantity),
+                "unit_price": canonical_amount(unit_price),
+                "amount": canonical_amount(amount),
+            }
+        )
+    return items
+
+
+def _normalize_patch(patch: dict[str, Any]) -> dict[str, Any]:
+    """Normalize human input so the API accepts ``36.300,00`` and ``12/03/2025``.
+
+    The HTML form used to do this in the web layer. Moving it here keeps one
+    implementation for every client (SPA, curl, integrations).
+    """
+    normalized: dict[str, Any] = {}
+    for key, value in _coerce_payload(patch).items():
+        if key in TEXT_FIELDS:
+            normalized[key] = TEXT_FIELDS[key](value)
+        elif key == "supplier_tax_id":
+            normalized[key] = normalize_tax_id(value).value
+        elif key == "currency":
+            code, _recognized = normalize_currency(value)
+            normalized[key] = code
+        elif key in DATE_FIELDS:
+            if value in (None, ""):
+                normalized[key] = None
+                continue
+            parsed = parse_date(value)
+            if parsed is None:
+                raise ReviewError(f"{key} is not a valid date (use dd/mm/yyyy or yyyy-mm-dd).")
+            normalized[key] = parsed.isoformat()
+        elif key in MONEY_FIELDS:
+            if value in (None, ""):
+                normalized[key] = None
+                continue
+            amount = parse_amount(value)
+            if amount is None:
+                raise ReviewError(f"{key} is not a valid amount.")
+            normalized[key] = canonical_amount(amount)
+        elif key == "taxes":
+            normalized[key] = _normalize_taxes(value)
+        elif key == "discounts":
+            normalized[key] = _normalize_discounts(value)
+        elif key == "line_items":
+            normalized[key] = _normalize_line_items(value)
+        else:  # field_evidence, confidence
+            normalized[key] = value
+    return normalized
+
+
 def _parse_invoice(payload: dict[str, Any]) -> Invoice:
     try:
         return Invoice.model_validate(payload)
@@ -138,7 +277,7 @@ def apply_corrections(
 
     extraction = document.active_extraction
     base = dict(extraction.normalized_data or {}) if extraction else {}
-    merged = {**base, **_coerce_payload(payload)}
+    merged = {**base, **_normalize_patch(payload)}
     invoice = _parse_invoice(merged)
 
     corrected_data = Invoice.model_validate(invoice).to_record()

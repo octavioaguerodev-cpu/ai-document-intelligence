@@ -157,3 +157,50 @@ def test_export_contains_only_approved_and_escapes_formulas(client):
     payload = client.get("/api/export.json").json()
     assert payload["count"] == 1
     assert payload["records"][0]["document_id"] == approved_id
+
+
+def test_api_normalizes_human_formatted_values(client):
+    doc_id = create_doc(client, make_pdf(total=INCONSISTENT))
+
+    response = client.put(
+        f"/api/documents/{doc_id}/review",
+        json={
+            "data": {
+                "total_amount": "36.300,00",
+                "issue_date": "12/03/2025",
+                "supplier_tax_id": "30712345689",
+                "currency": "usd",
+                "taxes": [{"tax_type": "IVA", "rate": "21", "amount": "6.300,00"}],
+            }
+        },
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()["effective_data"]
+    assert data["total_amount"] == "36300.00"
+    assert data["issue_date"] == "2025-03-12"
+    assert data["supplier_tax_id"] == "30-71234568-9"
+    assert data["currency"] == "USD"
+    assert data["taxes"][0]["amount"] == "6300.00"
+
+
+def test_api_rejects_unparseable_corrections(client):
+    doc_id = create_doc(client)
+    response = client.put(
+        f"/api/documents/{doc_id}/review",
+        json={"data": {"issue_date": "el martes", "total_amount": "36.300,00"}},
+    )
+    assert response.status_code == 409
+    assert "date" in response.json()["detail"].lower()
+
+
+def test_approve_with_corrections_is_atomic(client):
+    doc_id = create_doc(client, make_pdf(total=INCONSISTENT))
+    response = client.post(
+        f"/api/documents/{doc_id}/approve",
+        json={"data": {"total_amount": "36.300,00"}, "notes": "Corregido en un solo paso."},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["status"] == "approved"
+    assert body["effective_data"]["total_amount"] == "36300.00"
+    assert "total_amount" in body["review"]["corrected_fields"]

@@ -218,3 +218,24 @@ The implementation resolves the inconsistencies found while reviewing the spec:
 | Negative amounts forbidden globally | allowed on credit notes, flagged elsewhere |
 | Eval set size 30–50 vs 10–15 in phase 0 | 40 documents with an explicit dev/holdout split |
 | Evaluation scheduled after the LLM phase | dataset/harness built before prompt tuning, run in CI |
+
+---
+
+## 18. A Quasar SPA next to the Jinja UI (hybrid)
+
+**Context.** Learning Quasar/Vue was an explicit goal. A big-bang rewrite would put the working app at
+risk and make it hard to compare the two approaches.
+
+**Decision.** Keep the classic UI at `/` (Jinja + HTMX) and add a Vue 3 + Quasar SPA at `/app`. The SPA
+consumes the existing JSON API; FastAPI serves the built assets with a history-mode fallback; Vite
+proxies `/api` in development. Two API affordances were added specifically for a browser client:
+
+- `POST /api/auth/session` sets an HttpOnly cookie (the PDF iframe cannot send an `Authorization`
+  header).
+- Corrections are normalized server-side (`36.300,00`, `12/03/2025`) and `POST /approve` accepts the
+  corrections, making "edit + approve" atomic.
+
+**Consequences.** Two UIs coexist until the SPA reaches parity, which means some duplication in labels
+and presentation (never in business rules). The classic UI is the safe fallback. When parity is reached,
+`app/web` can be deleted and `/` can redirect to `/app`.
+

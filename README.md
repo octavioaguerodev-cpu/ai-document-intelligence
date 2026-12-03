@@ -75,6 +75,37 @@ model is one environment variable because everything goes through the `LLMProvid
 - **Evaluation** — 40 synthetic invoices (dev/holdout), per-field accuracy, hallucination rate,
   missing-value detection, latency and cost.
 
+## Web UI (Quasar SPA)
+
+The repository ships two frontends on purpose:
+
+- `/` — server-rendered **Jinja2 + HTMX** (the original UI, feature-complete).
+- `/app` — **Vue 3 + Quasar** SPA (TypeScript, Pinia, Vue Router) that consumes the same JSON API.
+
+The SPA was added as a learning project with one rule: the backend keeps every business rule. It is
+served by FastAPI in production and by Vite in development, and the classic UI remains available as a
+fallback.
+
+| Inbox | Review |
+|---|---|
+| ![Inbox](docs/screenshots/inbox.png) | ![Review](docs/screenshots/review.png) |
+
+![Metrics](docs/screenshots/metrics.png)
+
+```bash
+# backend on :8000
+uvicorn app.main:app --reload
+
+# frontend on :9000 (proxies /api to :8000)
+cd frontend
+npm install
+npm run dev        # http://localhost:9000/app/
+npm run build      # writes frontend/dist, served by FastAPI at /app
+npm run smoke      # Playwright smoke test against a running backend
+```
+
+Architecture, auth decisions and a reading guide: [`docs/FRONTEND.md`](docs/FRONTEND.md).
+
 ## Quickstart
 
 Requires Python 3.11+.
@@ -354,7 +385,7 @@ python -m pytest --cov=app            # coverage report
 ruff check app scripts tests          # lint
 ```
 
-Current state: **178 tests, 93% statement coverage**, including:
+Current state: **187 tests, 91% statement coverage**, including:
 
 - normalization and rounding edge cases, CUIT checksum, date/currency parsing;
 - every validation rule, blocking vs non-blocking;
@@ -368,11 +399,16 @@ Current state: **178 tests, 93% statement coverage**, including:
 - export: approved-only and formula escaping;
 - evaluation harness end to end.
 
+The Quasar SPA adds a browser smoke test (`cd frontend && npm run smoke`) that uploads an invoice,
+approves it through the UI and fails on any console error. It uses the installed Edge/Chrome channel,
+so it does not download a browser.
+
 ## Design decisions
 
 The reasoning behind the non-obvious choices — mock-as-default, always-human review, decimal strings,
 evidence verification, the duplicate scan, rate limiting, Postgres, and the deltas from the original
-spec — is documented in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+spec — is documented in [`docs/DECISIONS.md`](docs/DECISIONS.md). Frontend choices (hybrid UI, cookie
+session, history mode, dev proxy) are in [`docs/FRONTEND.md`](docs/FRONTEND.md).
 
 ## Limitations and roadmap
 
@@ -404,7 +440,7 @@ Full list: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 ## Project structure
 ```
 app/
-  api/            JSON API, presenters, DTOs
+  api/            JSON API, auth session, presenters, DTOs
   services/
     llm/          provider interface, mock, OpenAI-compatible adapter, prompt, parser
     extraction.py pipeline orchestration and failure routing
@@ -414,13 +450,14 @@ app/
     pdf.py        safe inspection, text extraction, page rendering
     review.py     corrections, approval, rejection
     export.py     approved-only CSV/JSON
-  web/            Jinja2 templates, HTMX, CSS
+  web/            Jinja2 templates, HTMX, CSS (classic UI)
   models.py       SQLAlchemy models
-  factory.py      application factory
+  factory.py      application factory + SPA serving
+frontend/         Quasar SPA (Vue 3 + TypeScript), served at /app
 migrations/       Alembic
 scripts/          dataset generator, evaluation runner, PDF factory
 tests/            unit, integration, evaluation
-docs/             architecture, decisions, evaluation
+docs/             architecture, decisions, evaluation, frontend, screenshots
 ```
 
 ---

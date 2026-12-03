@@ -19,6 +19,7 @@ class AppState:
     storage: LocalStorage
     provider: LLMProvider
     upload_limiter: SlidingWindowLimiter
+    login_limiter: SlidingWindowLimiter
 
     @classmethod
     def build(
@@ -35,6 +36,7 @@ class AppState:
             upload_limiter=SlidingWindowLimiter(
                 settings.upload_rate_limit, settings.upload_rate_window_seconds
             ),
+            login_limiter=SlidingWindowLimiter(10, 60),
         )
 
 
