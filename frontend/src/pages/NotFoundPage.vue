@@ -1,7 +1,7 @@
 <template>
-  <div class="flex flex-center column q-pa-xl" style="min-height: 100vh">
-    <div class="text-h2 text-weight-bold">404</div>
-    <p class="text-grey-7">La página no existe.</p>
-    <q-btn color="primary" label="Volver a la bandeja" to="/" />
-  </div>
+  <q-page class="not-found">
+    <div class="not-found-code">404</div>
+    <p class="page-sub">La página no existe.</p>
+    <q-btn class="btn-ghost q-mt-sm" flat no-caps icon="arrow_back" label="Volver a la bandeja" to="/" />
+  </q-page>
 </template>

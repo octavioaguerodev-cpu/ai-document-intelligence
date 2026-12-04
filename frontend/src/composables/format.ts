@@ -1,21 +1,18 @@
 export interface StatusMeta {
   label: string
-  color: string
-  textColor: string
-  icon: string
 }
 
-const STATUS: Record<string, StatusMeta> = {
-  uploaded: { label: 'Subido', color: 'blue-grey-6', textColor: 'white', icon: 'cloud_upload' },
-  processing: { label: 'Procesando', color: 'info', textColor: 'white', icon: 'sync' },
-  needs_review: { label: 'Para revisar', color: 'warning', textColor: 'black', icon: 'rate_review' },
-  approved: { label: 'Aprobado', color: 'positive', textColor: 'white', icon: 'check_circle' },
-  rejected: { label: 'Rechazado', color: 'negative', textColor: 'white', icon: 'cancel' },
-  failed: { label: 'Falló', color: 'grey-7', textColor: 'white', icon: 'error' },
+const STATUS: Record<string, string> = {
+  uploaded: 'Subido',
+  processing: 'Procesando',
+  needs_review: 'Para revisar',
+  approved: 'Aprobado',
+  rejected: 'Rechazado',
+  failed: 'Falló',
 }
 
 export function statusMeta(status: string): StatusMeta {
-  return STATUS[status] ?? { label: status, color: 'grey', textColor: 'white', icon: 'help' }
+  return { label: STATUS[status] ?? status }
 }
 
 export function formatAmount(value: string | null | undefined, currency?: string | null): string {
@@ -34,11 +31,6 @@ export function formatPercent(value: number | null | undefined, digits = 1): str
   return `${(value * 100).toFixed(digits)}%`
 }
 
-export function formatRatio(value: number | null | undefined, digits = 1): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  return `${value.toFixed(digits)}`
-}
-
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return '—'
   const date = new Date(value)
@@ -46,14 +38,15 @@ export function formatDateTime(value: string | null | undefined): string {
   return date.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })
 }
 
-export function severityIcon(severity: string): string {
-  if (severity === 'error') return 'error'
-  if (severity === 'warning') return 'warning'
-  return 'info'
+export function formatDateInput(value: string | null | undefined): string {
+  if (!value) return ''
+  const parts = value.slice(0, 10).split('-')
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`
+  return value
 }
 
-export function severityColor(severity: string): string {
-  if (severity === 'error') return 'negative'
+export function severityIcon(severity: string): string {
+  if (severity === 'error') return 'error'
   if (severity === 'warning') return 'warning'
   return 'info'
 }

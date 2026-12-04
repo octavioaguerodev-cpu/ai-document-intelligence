@@ -28,15 +28,21 @@ async function main() {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`)
   })
 
-  // 1. Classic UI still works (hybrid deployment).
+  // 1. The root redirects to the SPA.
   const classic = await page.request.get(`${base}/`)
-  if (classic.status() !== 200) throw new Error(`classic UI returned ${classic.status()}`)
+  if (classic.status() !== 200) throw new Error(`root returned ${classic.status()}`)
 
   // 2. Inbox renders with seeded documents.
   await page.goto(`${base}/app/`, { waitUntil: 'networkidle' })
   await page.waitForSelector('table tbody tr', { timeout: 15_000 })
   const rowCount = await page.locator('table tbody tr').count()
   if (rowCount < 1) throw new Error('inbox table is empty')
+  if ((await page.locator('.upload-zone').count()) !== 1) {
+    throw new Error('upload dropzone is missing')
+  }
+  if ((await page.locator('input[type="file"]').count()) !== 1) {
+    throw new Error('upload file input is missing')
+  }
   await page.screenshot({ path: resolve(screenshots, 'inbox.png'), fullPage: false })
   console.log(`inbox: ${rowCount} row(s)`)
 

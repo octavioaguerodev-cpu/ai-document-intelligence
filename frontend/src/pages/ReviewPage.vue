@@ -1,17 +1,26 @@
 <template>
-  <q-page class="q-pa-md">
-    <q-banner v-if="detail?.status === 'failed'" class="bg-red-1 text-red-9 q-mb-md" rounded>
-      <template #avatar><q-icon name="error" /></template>
+  <q-page>
+    <q-banner v-if="detail?.status === 'failed'" class="alert error q-mb-md" rounded>
+      <template #avatar><q-icon name="error" size="18px" /></template>
       <div>
         <strong>No se pudo procesar.</strong>
         Código <span class="mono">{{ detail?.error_code }}</span> — {{ detail?.error_message }}
       </div>
     </q-banner>
 
-    <div class="row items-start q-gutter-md q-mb-md">
+    <q-banner
+      v-if="detail && (detail.status === 'uploaded' || detail.status === 'processing')"
+      class="alert warning q-mb-md"
+      rounded
+    >
+      <template #avatar><q-spinner size="16px" color="warning" /></template>
+      Procesando el documento. Los campos aparecerán cuando termine.
+    </q-banner>
+
+    <div class="row items-center q-gutter-md q-mb-md">
       <div class="col">
-        <div class="text-h5">{{ detail?.original_filename ?? 'Documento' }}</div>
-        <div class="row items-center q-gutter-sm q-mt-xs text-caption text-grey-7">
+        <h1 class="page-title">{{ detail?.original_filename ?? 'Documento' }}</h1>
+        <div class="row items-center q-gutter-sm q-mt-xs text-caption muted">
           <StatusChip v-if="detail" :status="detail.status" />
           <span v-if="detail">{{ detail.page_count }} página(s)</span>
           <span v-if="detail?.uploaded_at">{{ formatDateTime(detail.uploaded_at) }}</span>
@@ -19,11 +28,11 @@
             {{ detail.extraction.provider }} / {{ detail.extraction.model }} ·
             {{ detail.extraction.latency_ms }} ms
           </span>
-          <q-badge v-if="detail?.needs_ocr" color="orange" text-color="white">sin capa de texto</q-badge>
+          <span v-if="detail?.needs_ocr" class="mini-tag">sin capa de texto</span>
         </div>
       </div>
       <div class="row q-gutter-sm items-center">
-        <q-btn outline icon="arrow_back" label="Volver" to="/" />
+        <q-btn class="btn-ghost" flat no-caps icon="arrow_back" label="Volver" to="/" />
         <q-btn
           v-if="detail?.actions.can_retry"
           outline
@@ -42,8 +51,8 @@
       </div>
     </div>
 
-    <q-banner v-if="detail?.status === 'approved'" class="bg-green-1 text-green-9 q-mb-md" rounded>
-      <template #avatar><q-icon name="check_circle" /></template>
+    <q-banner v-if="detail?.status === 'approved'" class="alert success q-mb-md" rounded>
+      <template #avatar><q-icon name="check_circle" size="18px" /></template>
       Aprobado
       <span v-if="detail?.review?.reviewed_at"> el {{ formatDateTime(detail?.review?.reviewed_at) }}</span>
       <span v-if="detail?.review?.reviewer"> por {{ detail?.review?.reviewer }}</span>.
@@ -57,7 +66,7 @@
     </div>
 
     <div v-else-if="detail" class="review-grid">
-      <q-card flat bordered class="pdf-card">
+      <q-card class="pdf-card">
         <q-card-section class="row items-center justify-between">
           <div class="text-subtitle1">Documento original</div>
           <q-btn
@@ -76,7 +85,7 @@
         </q-card-section>
       </q-card>
 
-      <q-card flat bordered>
+      <q-card>
         <q-card-section class="row items-center justify-between">
           <div class="row items-center q-gutter-sm">
             <div class="text-subtitle1">Datos extraídos</div>
@@ -123,7 +132,7 @@
         <q-card-section class="q-pt-none">
           <q-banner
             v-if="detail.status === 'needs_review' && !detail.approvable"
-            class="bg-orange-1 text-orange-9 q-mb-md"
+            class="alert warning q-mb-md"
             rounded
             dense
           >
@@ -174,8 +183,8 @@
             <div v-if="canEdit" class="row items-center q-gutter-sm q-mt-md">
               <q-btn
                 type="submit"
+                outline
                 color="primary"
-                unelevated
                 icon="save"
                 label="Guardar correcciones"
                 :loading="saving"
@@ -191,7 +200,7 @@
                 style="min-width: 250px"
               />
               <q-btn
-                color="positive"
+                color="primary"
                 unelevated
                 icon="check"
                 label="Aprobar"
@@ -301,7 +310,7 @@ import EvidenceDialog from '@/components/EvidenceDialog.vue'
 import FlagList from '@/components/FlagList.vue'
 import StatusChip from '@/components/StatusChip.vue'
 import TotalsGrid from '@/components/TotalsGrid.vue'
-import { formatAmount, formatDateTime, formatPercent } from '@/composables/format'
+import { formatAmount, formatDateInput, formatDateTime, formatPercent } from '@/composables/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -395,7 +404,16 @@ const evidenceExcerpt = computed(
 function syncForm() {
   const data = detail.value?.effective_data
   for (const key of FIELD_KEYS) {
-    form[key] = data?.[key] ?? ''
+    const raw = data?.[key] ?? ''
+    if (!raw) {
+      form[key] = ''
+    } else if (key === 'net_amount' || key === 'total_amount') {
+      form[key] = formatAmount(raw)
+    } else if (key === 'issue_date' || key === 'due_date') {
+      form[key] = formatDateInput(raw)
+    } else {
+      form[key] = raw
+    }
   }
   notes.value = detail.value?.review?.notes ?? ''
 }

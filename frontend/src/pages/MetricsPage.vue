@@ -1,19 +1,18 @@
 <template>
-  <q-page class="q-pa-md">
-    <div class="row items-center q-gutter-sm q-mb-md">
+  <q-page>
+    <div class="page-head">
       <div>
-        <div class="text-h5">Métricas y evaluación</div>
-        <div class="text-caption text-grey-7">
-          Operación del MVP y resultados del dataset sintético.
-        </div>
+        <h1 class="page-title">Métricas y evaluación</h1>
+        <p class="page-sub">Operación del MVP y resultados del dataset sintético.</p>
       </div>
-      <q-space />
-      <q-btn outline icon="download" label="CSV" href="/api/export.csv" />
-      <q-btn outline icon="download" label="JSON" href="/api/export.json" />
+      <div class="row q-gutter-sm">
+        <q-btn class="btn-ghost" flat no-caps icon="download" label="CSV" href="/api/export.csv" />
+        <q-btn class="btn-ghost" flat no-caps icon="download" label="JSON" href="/api/export.json" />
+      </div>
     </div>
 
-    <q-banner v-if="error" class="bg-red-1 text-red-9 q-mb-md" rounded>
-      <template #avatar><q-icon name="error" /></template>
+    <q-banner v-if="error" class="alert error q-mb-md" rounded>
+      <template #avatar><q-icon name="error" size="18px" /></template>
       {{ error }}
     </q-banner>
 
@@ -22,17 +21,13 @@
     </div>
 
     <template v-else-if="metrics">
-      <div class="row q-col-gutter-sm q-mb-md">
-        <div v-for="card in cards" :key="card.label" class="col-6 col-sm-4 col-md-2">
-          <q-card flat bordered>
-            <q-card-section class="q-py-sm">
-              <div class="row items-center q-gutter-xs text-caption text-grey-7">
-                <q-icon :name="card.icon" size="16px" :color="card.color" />
-                <span>{{ card.label }}</span>
-              </div>
-              <div class="text-h6">{{ card.value }}</div>
-            </q-card-section>
-          </q-card>
+      <div class="metrics-strip q-mb-md">
+        <div v-for="card in cards" :key="card.label" class="metric-card">
+          <div class="metric-label">
+            <q-icon :name="card.icon" size="15px" :color="card.color" />
+            <span>{{ card.label }}</span>
+          </div>
+          <div class="metric-value">{{ card.value }}</div>
         </div>
       </div>
 
@@ -49,8 +44,8 @@ python -m scripts.run_eval --split holdout</pre>
         <q-card-section class="row items-center justify-between">
           <div class="text-subtitle1">Evaluación del modelo</div>
           <div class="row q-gutter-xs">
-            <q-chip dense square>{{ evaluation.provider }} / {{ evaluation.model }}</q-chip>
-            <q-chip dense square color="primary" text-color="white">split {{ evaluation.split }}</q-chip>
+            <span class="soft-chip">{{ evaluation.provider }} / {{ evaluation.model }}</span>
+            <span class="soft-chip accent">split {{ evaluation.split }}</span>
           </div>
         </q-card-section>
         <q-card-section class="q-pt-none">
@@ -64,6 +59,7 @@ python -m scripts.run_eval --split holdout</pre>
           </div>
 
           <q-table
+            class="app-table"
             dense
             flat
             :rows="evaluation.fields"

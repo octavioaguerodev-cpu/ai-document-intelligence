@@ -1,14 +1,20 @@
 <template>
-  <div class="flex flex-center" style="min-height: 100vh; background: #0f172a">
-    <q-card style="width: 390px; max-width: 92vw">
+  <div class="login-shell">
+    <q-card class="login-card">
       <q-card-section>
-        <div class="text-h6">AI Document Intelligence</div>
-        <div class="text-caption text-grey-7">
-          Ingresá el token configurado en <span class="mono">DI_AUTH_TOKEN</span>.
+        <div class="login-brand">
+          <span class="brand-mark">DI</span>
+          <div>
+            <div class="login-title">AI Document Intelligence</div>
+            <div class="login-sub">Revisión de facturas</div>
+          </div>
         </div>
+        <p class="login-hint">
+          Ingresá el token configurado en <span class="mono">DI_AUTH_TOKEN</span>.
+        </p>
       </q-card-section>
       <q-card-section>
-        <q-banner v-if="error" class="bg-red-1 text-red-9 q-mb-md" dense rounded>
+        <q-banner v-if="error" class="alert error q-mb-md" dense rounded>
           {{ error }}
         </q-banner>
         <q-form @submit.prevent="submit">

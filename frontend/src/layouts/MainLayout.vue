@@ -1,55 +1,80 @@
 <template>
   <q-layout view="hHh lpR fFf">
-    <q-header elevated class="bg-primary text-white">
-      <q-toolbar>
-        <q-btn flat dense round icon="menu" class="lt-md" @click="drawer = !drawer" />
-        <q-toolbar-title class="row items-center no-wrap">
-          <span class="text-weight-bold">AI Document Intelligence</span>
-          <q-badge color="white" text-color="primary" class="q-ml-sm">SPA</q-badge>
-        </q-toolbar-title>
+    <q-header class="app-header" :elevated="false">
+      <q-toolbar class="app-toolbar">
+        <q-btn flat dense round icon="menu" class="lt-md header-icon" aria-label="Abrir menú" @click="drawer = !drawer" />
 
-        <q-tabs shrink class="gt-sm" no-caps>
+        <router-link to="/" class="brand">
+          <span class="brand-mark">DI</span>
+          <span class="brand-copy">
+            <span class="brand-name">AI Document Intelligence</span>
+            <span class="brand-sub">Revisión de facturas</span>
+          </span>
+        </router-link>
+
+        <q-tabs shrink class="app-tabs gt-sm q-ml-xl" no-caps>
           <q-route-tab to="/" exact label="Documentos" />
           <q-route-tab to="/metrics" label="Métricas" />
         </q-tabs>
 
         <q-space />
 
-        <q-chip dense square color="white" text-color="primary" icon="memory" class="gt-xs">
+        <span class="provider-chip gt-xs">
+          <span class="provider-dot"></span>
           {{ provider }}
-        </q-chip>
-        <q-btn flat round dense :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'" @click="toggleDark">
+        </span>
+
+        <q-btn
+          flat
+          round
+          dense
+          class="header-icon"
+          aria-label="Cambiar tema"
+          :icon="$q.dark.isActive ? 'light_mode' : 'dark_mode'"
+          @click="toggleDark"
+        >
           <q-tooltip>Tema</q-tooltip>
         </q-btn>
-        <q-btn v-if="session.required" flat round dense icon="logout" @click="logout">
+        <q-btn
+          v-if="session.required"
+          flat
+          round
+          dense
+          class="header-icon"
+          aria-label="Salir"
+          icon="logout"
+          @click="logout"
+        >
           <q-tooltip>Salir</q-tooltip>
         </q-btn>
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="drawer" show-if-above :width="235" :breakpoint="900" class="bg-grey-1">
-      <q-list padding>
-        <q-item-label header>Revisión</q-item-label>
-        <q-item clickable :to="{ name: 'inbox' }" exact v-close-popup>
-          <q-item-section avatar><q-icon name="inbox" /></q-item-section>
-          <q-item-section>Documentos</q-item-section>
-        </q-item>
-        <q-item clickable :to="{ name: 'metrics' }" v-close-popup>
-          <q-item-section avatar><q-icon name="monitoring" /></q-item-section>
-          <q-item-section>Métricas</q-item-section>
-        </q-item>
+    <q-drawer v-model="drawer" show-if-above :width="228" :breakpoint="900" class="app-drawer">
+      <div class="drawer-inner">
+        <q-list class="drawer-list">
+          <q-item-label header>Revisión</q-item-label>
+          <q-item clickable :to="{ name: 'inbox' }" exact v-close-popup class="drawer-item">
+            <q-item-section avatar><q-icon name="inbox" size="19px" /></q-item-section>
+            <q-item-section>Documentos</q-item-section>
+          </q-item>
+          <q-item clickable :to="{ name: 'metrics' }" v-close-popup class="drawer-item">
+            <q-item-section avatar><q-icon name="monitoring" size="19px" /></q-item-section>
+            <q-item-section>Métricas</q-item-section>
+          </q-item>
 
-        <q-separator spaced />
-        <q-item-label header>API</q-item-label>
-        <q-item clickable tag="a" href="/api/docs" target="_blank" rel="noopener">
-          <q-item-section avatar><q-icon name="api" /></q-item-section>
-          <q-item-section>API / OpenAPI</q-item-section>
-        </q-item>
-      </q-list>
+          <q-separator spaced class="drawer-sep" />
+          <q-item-label header>API</q-item-label>
+          <q-item clickable tag="a" href="/api/docs" target="_blank" rel="noopener" class="drawer-item">
+            <q-item-section avatar><q-icon name="api" size="19px" /></q-item-section>
+            <q-item-section>OpenAPI</q-item-section>
+          </q-item>
+        </q-list>
 
-      <div class="absolute-bottom q-pa-md text-caption drawer-caption">
-        <div v-if="session.reviewer">Revisor: {{ session.reviewer }}</div>
-        <div>{{ provider }}</div>
+        <div class="drawer-footer">
+          <div class="drawer-user">{{ session.reviewer }}</div>
+          <div>{{ provider }}</div>
+        </div>
       </div>
     </q-drawer>
 
