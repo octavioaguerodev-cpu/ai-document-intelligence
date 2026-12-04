@@ -79,6 +79,10 @@ a {
   box-shadow: none;
 }
 
+.q-dialog .q-card {
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+}
+
 .q-separator {
   background: var(--line);
 }
