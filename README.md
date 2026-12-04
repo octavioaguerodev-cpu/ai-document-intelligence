@@ -7,8 +7,13 @@ accounting rules, and routes every record to a person before anything can be exp
 demonstrate the unglamorous part of applied AI: quality control, traceability, failure handling, and
 a repeatable evaluation loop.
 
-**Live demo:** <https://ai-document-intelligence-demo.pages.dev> — the Quasar UI in demo mode
-(synthetic data, no backend; actions are simulated in the browser).
+**Live demos:**
+
+- **Funcional (backend real):** <https://ai-document-intelligence-wxjq.onrender.com/app/> — corre el
+  motor completo (FastAPI + PyMuPDF + reglas + SQLite) en el plan free de Render. Se duerme tras 15
+  minutos sin uso (la primera carga puede tardar ~1 minuto) y los datos se reinician con el servicio.
+- **Estática (sin backend):** <https://ai-document-intelligence-demo.pages.dev> — la UI con datos
+  sintéticos y acciones simuladas en el navegador, siempre disponible.
 
 ```
 Upload PDF  ->  Extract text  ->  LLM proposes JSON  ->  Normalize  ->  Deterministic rules
@@ -86,8 +91,9 @@ The repository ships two frontends on purpose:
 - `/app` — **Vue 3 + Quasar** SPA (TypeScript, Pinia, Vue Router) that consumes the same JSON API.
 
 The SPA also has a **static demo build** with synthetic fixtures and no backend, published at
-<https://ai-document-intelligence-demo.pages.dev> (Cloudflare Pages). It is the same UI with the API
-simulated in the browser, so it does not depend on Docker or a server.
+<https://ai-document-intelligence-demo.pages.dev> (Cloudflare Pages). The **functional demo** runs
+the real Python backend on Render free at
+<https://ai-document-intelligence-wxjq.onrender.com/app/>; see [`docs/RENDER.md`](docs/RENDER.md).
 
 The SPA was added as a learning project with one rule: the backend keeps every business rule. It is
 served by FastAPI in production and by Vite in development, and the classic UI remains available as a
