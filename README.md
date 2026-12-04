@@ -12,6 +12,11 @@ a repeatable evaluation loop.
 sleeps after 15 minutes without traffic (first load can take ~1 minute) and the data resets when the
 service restarts.
 
+> **Demo disclaimer:** this is a public demo on Render's free plan, not production. The filesystem is
+> ephemeral (uploads and decisions reset on restart; four synthetic invoices are seeded), the instance
+> has 0.1 CPU / 512 MB, the LLM provider is the deterministic mock, and authentication is disabled, so
+> anyone can use it and all visitors share the same data. Use synthetic invoices only.
+
 ```
 Upload PDF  ->  Extract text  ->  LLM proposes JSON  ->  Normalize  ->  Deterministic rules
             ->  Evidence location  ->  Human review  ->  Approve  ->  CSV/JSON export

@@ -14,11 +14,17 @@ Render's free plan.
 
 - **Cold start:** free instances sleep after ~15 minutes without traffic. The first request wakes the
   instance and can take about a minute.
-- **Ephemeral disk:** SQLite and uploaded PDFs live inside the container and are lost on restart or
-  redeploy. `DI_SEED_DEMO_ON_START=true` recreates four synthetic invoices when the database is empty,
-  so the demo is never blank.
-- **No paid services:** no persistent disk, no Postgres, no VPS. The demo is a showcase; for durable
-  data use Neon/Supabase + an object store.
+- **Ephemeral disk:** SQLite and uploaded PDFs live inside the container and are lost on restart,
+  redeploy or spin-down. `DI_SEED_DEMO_ON_START=true` recreates four synthetic invoices when the
+  database is empty, so the demo is never blank.
+- **Public demo:** `DI_AUTH_TOKEN` is unset, so anyone with the URL can use it. All visitors share the
+  same database and the `demo-reviewer` identity. Never upload real invoices.
+- **Resources:** 0.1 CPU / 512 MB. Small, synthetic, text-layer PDFs only; there is no OCR.
+- **Model:** the provider is the deterministic mock. To try a real model, set `DI_LLM_PROVIDER`,
+  `DI_LLM_MODEL` and `DI_LLM_API_KEY` in the Render environment.
+- **No paid services:** no persistent disk, no Postgres, no VPS. Free Render Postgres is not used
+  because it expires after 30 days. The demo is a showcase; for durable data use Neon/Supabase + an
+  object store.
 
 ## API key and helper
 
