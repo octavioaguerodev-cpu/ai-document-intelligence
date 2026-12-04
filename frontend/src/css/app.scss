@@ -71,25 +71,32 @@ body {
   background: #1e1e1e;
 }
 
-.body--dark .q-drawer .q-item {
-  color: #e0e0e0;
+/* The drawer keeps a light background in both themes, so its text must stay
+   dark. Dark mode otherwise applies light text and it disappears. */
+.q-drawer {
+  background: #f5f6fa !important;
 }
 
-.body--dark .q-drawer .q-item--active {
-  color: #90caf9;
-  background: rgba(144, 202, 249, 0.12);
+.q-drawer .q-item {
+  color: #1f2937;
 }
 
-.body--dark .q-drawer .q-item__label--header {
-  color: rgba(255, 255, 255, 0.7);
+.q-drawer .q-item--active,
+.q-drawer .q-router-link--active {
+  color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.08);
 }
 
-.body--dark .drawer-caption {
-  color: #b0bec5;
+.q-drawer .q-item__label--header {
+  color: #6b7280;
+}
+
+.q-drawer .q-icon {
+  color: inherit;
 }
 
 .drawer-caption {
-  color: #546e7a;
+  color: #4b5563;
 }
 
 .body--dark .q-field__messages,
