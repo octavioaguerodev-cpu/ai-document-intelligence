@@ -39,7 +39,7 @@
           label="Rechazar"
           @click="rejectDialog = true"
         />
-        <q-btn flat dense icon="web" label="UI clásica" :href="`/documents/${id}`" target="_blank" />
+        <q-btn flat dense icon="web" label="UI clásica" :href="`/documents/${id}`" target="_blank" v-if="!DEMO_MODE" />
       </div>
     </div>
 
@@ -294,7 +294,7 @@ import { useQuasar } from 'quasar'
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { api } from '@/api/client'
+import { api, DEMO_MODE } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import type { DocumentDetail, Flag, Totals } from '@/api/types'
 import AuditTrail from '@/components/AuditTrail.vue'

@@ -9,6 +9,7 @@ htmlcov/
 data/
 frontend/node_modules/
 frontend/dist/
+frontend/dist-demo/
 *.db
 *.sqlite3
 *.egg-info/

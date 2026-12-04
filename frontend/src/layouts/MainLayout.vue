@@ -6,6 +6,7 @@
         <q-toolbar-title class="row items-center no-wrap">
           <span class="text-weight-bold">AI Document Intelligence</span>
           <q-badge color="white" text-color="primary" class="q-ml-sm">SPA</q-badge>
+          <q-badge v-if="DEMO_MODE" color="orange" text-color="white" class="q-ml-xs">DEMO</q-badge>
         </q-toolbar-title>
 
         <q-tabs shrink class="gt-sm" no-caps>
@@ -39,13 +40,13 @@
           <q-item-section>Métricas</q-item-section>
         </q-item>
 
-        <q-separator spaced />
-        <q-item-label header>Puentes</q-item-label>
-        <q-item clickable tag="a" href="/" target="_self">
+        <q-separator v-if="!DEMO_MODE" spaced />
+        <q-item-label v-if="!DEMO_MODE" header>Puentes</q-item-label>
+        <q-item v-if="!DEMO_MODE" clickable tag="a" href="/" target="_self">
           <q-item-section avatar><q-icon name="web" /></q-item-section>
           <q-item-section>UI clásica (Jinja)</q-item-section>
         </q-item>
-        <q-item clickable tag="a" href="/api/docs" target="_blank" rel="noopener">
+        <q-item v-if="!DEMO_MODE" clickable tag="a" href="/api/docs" target="_blank" rel="noopener">
           <q-item-section avatar><q-icon name="api" /></q-item-section>
           <q-item-section>API / OpenAPI</q-item-section>
         </q-item>
@@ -68,7 +69,7 @@ import { useQuasar } from 'quasar'
 import { onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { api } from '@/api/client'
+import { api, DEMO_MODE } from '@/api/client'
 import { useSessionStore } from '@/stores/session'
 
 const $q = useQuasar()

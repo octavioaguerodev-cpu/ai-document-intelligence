@@ -7,6 +7,9 @@ accounting rules, and routes every record to a person before anything can be exp
 demonstrate the unglamorous part of applied AI: quality control, traceability, failure handling, and
 a repeatable evaluation loop.
 
+**Live demo:** <https://ai-document-intelligence-demo.pages.dev> — the Quasar UI in demo mode
+(synthetic data, no backend; actions are simulated in the browser).
+
 ```
 Upload PDF  ->  Extract text  ->  LLM proposes JSON  ->  Normalize  ->  Deterministic rules
             ->  Evidence location  ->  Human review  ->  Approve  ->  CSV/JSON export
@@ -82,6 +85,10 @@ The repository ships two frontends on purpose:
 - `/` — server-rendered **Jinja2 + HTMX** (the original UI, feature-complete).
 - `/app` — **Vue 3 + Quasar** SPA (TypeScript, Pinia, Vue Router) that consumes the same JSON API.
 
+The SPA also has a **static demo build** with synthetic fixtures and no backend, published at
+<https://ai-document-intelligence-demo.pages.dev> (Cloudflare Pages). It is the same UI with the API
+simulated in the browser, so it does not depend on Docker or a server.
+
 The SPA was added as a learning project with one rule: the backend keeps every business rule. It is
 served by FastAPI in production and by Vite in development, and the classic UI remains available as a
 fallback.
@@ -102,6 +109,12 @@ npm install
 npm run dev        # http://localhost:9000/app/
 npm run build      # writes frontend/dist, served by FastAPI at /app
 npm run smoke      # Playwright smoke test against a running backend
+
+# static demo: no backend, synthetic fixtures (base /)
+npm run build:demo # writes frontend/dist-demo
+npx vite preview --mode demo   # http://localhost:4173
+npm run smoke:demo             # Playwright against the demo
+npm run deploy:demo            # requires CLOUDFLARE_ACCOUNT_ID + API token
 ```
 
 Architecture, auth decisions and a reading guide: [`docs/FRONTEND.md`](docs/FRONTEND.md).
@@ -399,9 +412,9 @@ Current state: **187 tests, 91% statement coverage**, including:
 - export: approved-only and formula escaping;
 - evaluation harness end to end.
 
-The Quasar SPA adds a browser smoke test (`cd frontend && npm run smoke`) that uploads an invoice,
-approves it through the UI and fails on any console error. It uses the installed Edge/Chrome channel,
-so it does not download a browser.
+The Quasar SPA adds browser smoke tests: `cd frontend && npm run smoke` (real backend), `npm run
+smoke:auth` (cookie session) and `npm run smoke:demo` (static demo). They use the installed
+Edge/Chrome channel, so they do not download a browser.
 
 ## Design decisions
 
@@ -453,9 +466,9 @@ app/
   web/            Jinja2 templates, HTMX, CSS (classic UI)
   models.py       SQLAlchemy models
   factory.py      application factory + SPA serving
-frontend/         Quasar SPA (Vue 3 + TypeScript), served at /app
+frontend/         Quasar SPA (Vue 3 + TypeScript), served at /app; static demo build in dist-demo
 migrations/       Alembic
-scripts/          dataset generator, evaluation runner, PDF factory
+scripts/          dataset generator, evaluation runner, PDF factory, demo fixtures
 tests/            unit, integration, evaluation
 docs/             architecture, decisions, evaluation, frontend, screenshots
 ```

@@ -228,3 +228,35 @@ export interface MetricsResponse {
   evaluation: EvalReport | null
   provider: { name: string; model: string }
 }
+
+export interface DocumentQuery {
+  status?: string
+  limit?: number
+  offset?: number
+}
+
+export interface ApprovalPayload {
+  data?: Record<string, unknown>
+  force?: boolean
+  force_reason?: string
+  notes?: string
+}
+
+export interface ApiClient {
+  getSession(): Promise<SessionState>
+  login(token: string): Promise<SessionState>
+  logout(): Promise<SessionState>
+  listDocuments(params?: DocumentQuery): Promise<DocumentList>
+  getDocument(id: string): Promise<DocumentDetail>
+  uploadDocument(file: File, onProgress?: (percent: number) => void): Promise<UploadResponse>
+  retryDocument(id: string): Promise<{ id: string; accepted: boolean }>
+  saveCorrections(
+    id: string,
+    data: Record<string, unknown>,
+    notes?: string,
+  ): Promise<DocumentDetail>
+  approve(id: string, payload: ApprovalPayload): Promise<DocumentDetail>
+  reject(id: string, reason: string): Promise<DocumentDetail>
+  getMetrics(): Promise<MetricsResponse>
+  health(): Promise<{ status: string; provider: string }>
+}

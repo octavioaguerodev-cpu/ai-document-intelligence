@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
+    "build:demo": "vue-tsc --noEmit && vite build --mode demo",
     "typecheck": "vue-tsc --noEmit",
     "preview": "vite preview",
     "smoke": "node scripts/smoke.mjs",
-    "smoke:auth": "node scripts/auth-smoke.mjs"
+    "smoke:auth": "node scripts/auth-smoke.mjs",
+    "smoke:demo": "node scripts/demo-smoke.mjs",
+    "deploy:demo": "npx --yes wrangler@3.114.0 pages deploy dist-demo --project-name ai-document-intelligence-demo --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@quasar/extras": "^1.16.17",

@@ -64,6 +64,37 @@ frontend/
 - The router uses `createWebHistory(import.meta.env.BASE_URL)`, and `base: '/app/'` in Vite keeps dev
   and production URLs identical.
 
+## Static demo (no backend)
+
+Public demo: <https://ai-document-intelligence-demo.pages.dev>. It is the same SPA built with
+fixtures, so it does not need Docker, FastAPI or a database.
+
+- `VITE_DEMO=1` (`.env.demo`) switches `src/api/client.ts` from `real.ts` to `demo.ts`. Both
+  implement the same `ApiClient` interface, so pages do not know which one they are using.
+- `src/demo/fixtures.json` is captured from the real app with
+  `python -m scripts.make_demo_fixtures` (six documents: clean, inconsistent, no-text, credit note
+  and an approved record, plus their PDFs, evidence images and the evaluation report).
+- The demo client mutates an in-memory store: corrections, approve/force, reject, retry and a
+  simulated upload. A page reload restores the fixtures.
+- PDFs become blob URLs and evidence images are data URIs. With `assetsInlineLimit` the icon font is
+  inlined too, so `dist-demo` is text-only and can be uploaded to hosts that reject binary parts.
+- `public/_redirects` (`/* /index.html 200`) provides the history-mode fallback on Pages.
+- The UI shows a DEMO badge and banner and hides the links that need a backend.
+
+```bash
+cd frontend
+npm run build:demo                  # dist-demo, base /
+npx vite preview --mode demo        # http://localhost:4173
+npm run smoke:demo                  # Playwright against the demo
+
+# deploy (project already exists)
+$env:CLOUDFLARE_ACCOUNT_ID = "<account id>"
+npm run deploy:demo                 # uses CLOUDFLARE_API_TOKEN from the environment
+```
+
+The deploy script pins `wrangler@3` because this machine runs Node 22.6 (wrangler 4 requires
+22.12+). Regenerate the fixtures after changing demo content or the seeded dataset.
+
 ## Auth: cookie, not bearer
 
 The PDF is shown in an `<iframe>`. A browser cannot attach an `Authorization` header to an iframe
