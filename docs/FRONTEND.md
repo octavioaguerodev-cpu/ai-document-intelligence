@@ -3,15 +3,15 @@
 This document explains the Vue 3 + Quasar frontend: why it exists, how it is wired, and in what order
 to read it if you are learning the stack.
 
-## Why a second frontend
+## Why a SPA
 
-The project already had a complete server-rendered UI (Jinja2 + HTMX) at `/`. The SPA at `/app` was
-added as a **learning vehicle** with a deliberate constraint: the backend keeps every business rule,
-and the frontend only presents data and sends intentions. That makes the migration safe: the old UI
-stays available as a reference, and the 187 backend tests keep working untouched.
+The backend is the product; the SPA is its interface. Vue 3 + Quasar gave us one client for desktop
+and mobile, ready-made tables/uploaders/dialogs, and a strict TypeScript boundary with the API. The
+original server-rendered Jinja UI was retired after the SPA reached parity: `app/web` no longer
+exists and `/` redirects to `/app`.
 
-The hybrid is a feature, not a leftover: `/app` can be developed and deployed incrementally, and the
-classic UI remains a fallback.
+The rule that guided the migration still holds: the backend keeps every business rule, and the
+frontend only presents data and sends intentions.
 
 ## Stack
 

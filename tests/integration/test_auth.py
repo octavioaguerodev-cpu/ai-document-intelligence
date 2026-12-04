@@ -19,21 +19,24 @@ def test_api_requires_bearer_token(tmp_path):
         assert client.get("/api/docs").status_code == 200
 
 
-def test_web_redirects_to_login_and_sets_cookie(tmp_path):
-    app = create_app(build_settings(tmp_path, auth_token="s3cret"))
+def test_root_redirects_to_spa(tmp_path):
+    app = create_app(build_settings(tmp_path))
     with TestClient(app) as client:
-        redirect = client.get("/", follow_redirects=False)
-        assert redirect.status_code == 303
-        assert "/login" in redirect.headers["location"]
+        response = client.get("/", follow_redirects=False)
+        assert response.status_code == 307
+        assert response.headers["location"] == "/app/"
 
-        bad = client.post("/login", data={"token": "nope", "next": "/"})
-        assert bad.status_code == 401
 
-        login = client.post(
-            "/login", data={"token": "s3cret", "next": "/"}, follow_redirects=False
-        )
-        assert login.status_code == 303
-        assert client.get("/").status_code == 200
+def test_legacy_urls_redirect_to_spa(tmp_path):
+    app = create_app(build_settings(tmp_path))
+    with TestClient(app) as client:
+        document = client.get("/documents/abc123", follow_redirects=False)
+        assert document.status_code == 307
+        assert document.headers["location"] == "/app/documents/abc123"
+
+        metrics = client.get("/metrics", follow_redirects=False)
+        assert metrics.status_code == 307
+        assert metrics.headers["location"] == "/app/metrics"
 
 
 def test_authenticated_upload_works(tmp_path):

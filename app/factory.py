@@ -6,7 +6,6 @@ import hmac
 import logging
 import uuid
 from contextlib import asynccontextmanager
-from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -19,18 +18,12 @@ from app.api.routes import router as api_router
 from app.config import Settings
 from app.db import Database
 from app.services.llm.base import LLMProvider
-from app.state import STATIC_DIR, AppState
-from app.web.routes import router as web_router
+from app.state import AppState
 
+# Public API endpoints (the SPA shell is public by design; the client guard
+# handles the login page). Everything else under /api requires the token.
 PUBLIC_PREFIXES = (
-    "/static",
-    "/healthz",
-    "/login",
-    "/logout",
     "/api/docs",
-    "/openapi.json",
-    "/favicon.ico",
-    "/app",
     "/api/auth/session",
 )
 
@@ -79,11 +72,25 @@ def create_app(
         openapi_url="/openapi.json",
     )
     app.state.ctx = state
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     app.include_router(auth_router)
     app.include_router(api_router)
-    app.include_router(web_router)
     _register_spa(app, settings)
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/app/", status_code=307)
+
+    @app.get("/login", include_in_schema=False)
+    def login_redirect():
+        return RedirectResponse("/app/login", status_code=307)
+
+    @app.get("/documents/{document_id}", include_in_schema=False)
+    def document_redirect(document_id: str):
+        return RedirectResponse(f"/app/documents/{document_id}", status_code=307)
+
+    @app.get("/metrics", include_in_schema=False)
+    def metrics_redirect():
+        return RedirectResponse("/app/metrics", status_code=307)
 
     @app.middleware("http")
     async def trace_middleware(request: Request, call_next):
@@ -107,7 +114,9 @@ def create_app(
         if not settings.auth_token:
             return await call_next(request)
         path = request.url.path
-        if path.startswith(PUBLIC_PREFIXES):
+        # Only the API is protected. The SPA shell and its client-side routes
+        # are public; the SPA redirects to /app/login when the session is missing.
+        if not path.startswith("/api/") or path.startswith(PUBLIC_PREFIXES):
             return await call_next(request)
 
         provided = request.cookies.get("di_auth", "")
@@ -117,13 +126,11 @@ def create_app(
         if provided and hmac.compare_digest(provided, settings.auth_token):
             return await call_next(request)
 
-        if path.startswith("/api/"):
-            return JSONResponse(
-                {"detail": "Not authenticated"},
-                status_code=401,
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        return RedirectResponse(f"/login?next={quote(path)}", status_code=303)
+        return JSONResponse(
+            {"detail": "Not authenticated"},
+            status_code=401,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     @app.get("/healthz", include_in_schema=False)
     def healthz():
@@ -157,8 +164,7 @@ def _seed_demo_on_start(state: AppState) -> int:
 def _register_spa(app: FastAPI, settings: Settings) -> None:
     """Serve the built Quasar SPA at /app with history-mode fallback.
 
-    The SPA and the classic Jinja UI coexist on purpose: the migration can be
-    incremental and the old UI keeps working at ``/``.
+    The SPA is the only UI; ``/`` redirects to it.
     """
     dist = settings.spa_dir
     index = dist / "index.html"

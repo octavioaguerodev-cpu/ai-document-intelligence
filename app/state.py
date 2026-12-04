@@ -1,15 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 
 from app.config import Settings
 from app.db import Database
 from app.services.llm.base import LLMProvider
 from app.services.ratelimit import SlidingWindowLimiter
 from app.services.storage import LocalStorage
-
-BASE_DIR = Path(__file__).resolve().parent
 
 
 @dataclass(slots=True)
@@ -38,7 +35,3 @@ class AppState:
             ),
             login_limiter=SlidingWindowLimiter(10, 60),
         )
-
-
-TEMPLATES_DIR = BASE_DIR / "web" / "templates"
-STATIC_DIR = BASE_DIR / "web" / "static"

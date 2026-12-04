@@ -1,7 +1,7 @@
 # Third-party notices
 
-This project bundles or depends on the following third-party components. Check each license before
-distributing the project commercially.
+This project depends on the following third-party components. Check each license before distributing
+the project commercially.
 
 | Component | Version | License | Notes |
 |---|---|---|---|
@@ -11,11 +11,11 @@ distributing the project commercially.
 | SQLAlchemy | >=2.0 | MIT | ORM |
 | Alembic | >=1.13 | MIT | migrations |
 | Pydantic / pydantic-settings | >=2.7 | MIT | validation and settings |
-| Jinja2 | >=3.1 | BSD-3-Clause | templates |
 | **PyMuPDF (MuPDF)** | >=1.24 | **AGPL-3.0 or commercial** | PDF parsing and rendering |
-| HTMX | 2.0.4 (vendored in `app/web/static/htmx.min.js`) | 0BSD | UI enhancements |
 | psycopg | >=3.1 (optional) | LGPL-3.0 | PostgreSQL driver |
-| pytest, pytest-cov, httpx, ruff | dev | MIT / BSD / Apache-2.0 | tooling |
+| Vue 3, Quasar, Pinia, Vue Router, Axios | current | MIT | SPA |
+| Vite, TypeScript, Playwright | current | MIT / Apache-2.0 | frontend tooling |
+| pytest, pytest-cov, httpx, ruff | dev | MIT / BSD / Apache-2.0 | backend tooling |
 
 ## PyMuPDF
 
@@ -24,12 +24,6 @@ open-source project under AGPL is fine (the whole work must then comply with AGP
 closed-source or SaaS product, either buy a commercial license or replace `app/services/pdf.py` and
 `app/services/evidence.py` with a permissively licensed stack such as `pdfplumber`/`pypdf` (MIT/BSD)
 plus Tesseract for OCR. The PDF layer is isolated behind a small module on purpose.
-
-## HTMX
-
-`app/web/static/htmx.min.js` is vendored from the official HTMX 2.0.4 distribution. It is released
-under the Zero-Clause BSD license (0BSD) and does not require attribution, which is provided here as
-a courtesy.
 
 ## Synthetic documents
 

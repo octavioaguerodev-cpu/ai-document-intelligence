@@ -39,7 +39,6 @@
           label="Rechazar"
           @click="rejectDialog = true"
         />
-        <q-btn flat dense icon="web" label="UI clásica" :href="`/documents/${id}`" target="_blank" />
       </div>
     </div>
 

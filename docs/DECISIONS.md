@@ -239,3 +239,18 @@ proxies `/api` in development. Two API affordances were added specifically for a
 and presentation (never in business rules). The classic UI is the safe fallback. When parity is reached,
 `app/web` can be deleted and `/` can redirect to `/app`.
 
+---
+
+## 19. The Quasar SPA is the only UI
+
+**Context.** The SPA reached parity with the Jinja UI (inbox, review, evidence, metrics, login).
+Keeping both meant duplicate copy, duplicate tests and two auth paths.
+
+**Decision.** Remove `app/web` and its templates/HTMX assets. `/`, `/login`, `/metrics` and
+`/documents/{id}` redirect to the SPA; auth is enforced only on `/api/*` (the SPA shell is public and
+its guard handles the login page). `jinja2` is no longer a dependency.
+
+**Consequences.** One UI and one auth flow to maintain. The SPA build (`frontend/dist`) is required to
+use the app; if the server-rendered fallback is ever needed, it is in git history. ADR 18 is kept as
+the record of the migration and is superseded by this one.
+

@@ -40,11 +40,7 @@
         </q-item>
 
         <q-separator spaced />
-        <q-item-label header>Puentes</q-item-label>
-        <q-item clickable tag="a" href="/" target="_self">
-          <q-item-section avatar><q-icon name="web" /></q-item-section>
-          <q-item-section>UI clásica (Jinja)</q-item-section>
-        </q-item>
+        <q-item-label header>API</q-item-label>
         <q-item clickable tag="a" href="/api/docs" target="_blank" rel="noopener">
           <q-item-section avatar><q-icon name="api" /></q-item-section>
           <q-item-section>API / OpenAPI</q-item-section>

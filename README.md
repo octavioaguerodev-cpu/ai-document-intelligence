@@ -82,17 +82,14 @@ model is one environment variable because everything goes through the `LLMProvid
 
 ## Web UI (Quasar SPA)
 
-The repository ships two frontends on purpose:
-
-- `/` — server-rendered **Jinja2 + HTMX** (the original UI, feature-complete).
-- `/app` — **Vue 3 + Quasar** SPA (TypeScript, Pinia, Vue Router) that consumes the same JSON API.
+The UI is a **Vue 3 + Quasar** SPA (TypeScript, Pinia, Vue Router) served at `/app`; `/` redirects to
+it. It consumes the JSON API, which remains usable directly (`/api/docs`).
 
 The functional demo runs the real Python backend on Render free at
 <https://ai-document-intelligence-wxjq.onrender.com/app/>; see [`docs/RENDER.md`](docs/RENDER.md).
 
-The SPA was added as a learning project with one rule: the backend keeps every business rule. It is
-served by FastAPI in production and by Vite in development, and the classic UI remains available as a
-fallback.
+The backend keeps every business rule; the SPA only presents data and sends intentions. It is served
+by FastAPI in production and by Vite in development.
 
 | Inbox | Review |
 |---|---|
@@ -442,7 +439,6 @@ dependencies deserve attention:
 - **PyMuPDF** is AGPL-3.0 or commercial. Fine for an AGPL/open-source portfolio; a closed-source or
   SaaS product needs a commercial license or a swap to `pdfplumber`/`pypdf`. The PDF layer is
   isolated in `app/services/pdf.py` and `app/services/evidence.py` for exactly this reason.
-- **HTMX** is vendored under 0BSD.
 
 Full list: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
@@ -459,7 +455,6 @@ app/
     pdf.py        safe inspection, text extraction, page rendering
     review.py     corrections, approval, rejection
     export.py     approved-only CSV/JSON
-  web/            Jinja2 templates, HTMX, CSS (classic UI)
   models.py       SQLAlchemy models
   factory.py      application factory + SPA serving
 frontend/         Quasar SPA (Vue 3 + TypeScript), served at /app
