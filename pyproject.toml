@@ -5,6 +5,9 @@ description = "AI-assisted invoice extraction with deterministic validation and 
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",
+    # FastAPI 0.165.x calls opentelemetry._logs.get_logger() positionally; the
+    # module-level signature changed in 1.46. Drop the cap once FastAPI adapts.
+    "opentelemetry-api>=1.44,<1.46",
     "uvicorn[standard]>=0.30",
     "sqlalchemy>=2.0",
     "alembic>=1.13",
@@ -32,9 +35,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["app*", "scripts*"]
-
-[tool.setuptools.package-data]
-"app.web" = ["templates/**/*.html", "static/*"]
 
 [tool.ruff]
 line-length = 100

@@ -6,6 +6,7 @@ the project commercially.
 | Component | Version | License | Notes |
 |---|---|---|---|
 | FastAPI | >=0.115 | MIT | web framework |
+| OpenTelemetry API | >=1.44,<1.46 | Apache-2.0 | FastAPI telemetry dependency |
 | Starlette | transitive | BSD-3-Clause | ASGI toolkit |
 | Uvicorn | >=0.30 | BSD-3-Clause | ASGI server |
 | SQLAlchemy | >=2.0 | MIT | ORM |
