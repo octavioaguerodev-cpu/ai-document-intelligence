@@ -59,7 +59,7 @@
             <q-item-section>Documentos</q-item-section>
           </q-item>
           <q-item clickable :to="{ name: 'metrics' }" v-close-popup class="drawer-item">
-            <q-item-section avatar><q-icon name="monitoring" size="19px" /></q-item-section>
+            <q-item-section avatar><q-icon name="insights" size="19px" /></q-item-section>
             <q-item-section>Métricas</q-item-section>
           </q-item>
 
