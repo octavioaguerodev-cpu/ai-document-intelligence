@@ -111,8 +111,13 @@ function demoError(status: number, message: string): never {
 }
 
 async function init(): Promise<void> {
-  const module = await import('../demo/fixtures.json')
-  const data = (module.default ?? module) as unknown as DemoFixtures
+  // Served as a static file so the normal build does not depend on the demo
+  // fixtures at compile time. The URL respects the Vite base (/ or /app/).
+  const response = await fetch(`${import.meta.env.BASE_URL}demo/fixtures.json`)
+  if (!response.ok) {
+    throw new Error('Demo fixtures are not available.')
+  }
+  const data = (await response.json()) as unknown as DemoFixtures
   metricsFixture = data.metrics
   const map = new Map<string, DocumentDetail>()
   for (const entry of data.documents) {

@@ -371,6 +371,7 @@ All settings use the `DI_` prefix and can be set via environment or `.env`.
 | `DI_DATABASE_URL` | `sqlite:///./data/app.db` | any SQLAlchemy URL; Postgres needs `psycopg` |
 | `DI_STORAGE_DIR` | `./data/storage` | content-addressed PDF storage |
 | `DI_AUTO_CREATE_SCHEMA` | `true` | set `false` in production and use Alembic |
+| `DI_SEED_DEMO_ON_START` | `false` | seed synthetic documents when the DB is empty (free hosts with ephemeral disks) |
 | `DI_MAX_UPLOAD_BYTES` | `10485760` | 10 MB |
 | `DI_MAX_PAGES` | `20` | per document |
 | `DI_MAX_TEXT_CHARS` | `24000` | prompt truncation limit |

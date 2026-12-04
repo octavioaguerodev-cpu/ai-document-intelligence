@@ -87,7 +87,7 @@ def capture(base: str, output: Path, evaluation_path: Path | None) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Capture demo fixtures from a running app.")
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
-    parser.add_argument("--output", type=Path, default=Path("frontend/src/demo/fixtures.json"))
+    parser.add_argument("--output", type=Path, default=Path("frontend/public/demo/fixtures.json"))
     parser.add_argument("--evaluation", type=Path, default=Path("eval/report.json"))
     args = parser.parse_args(argv)
     args.output.parent.mkdir(parents=True, exist_ok=True)

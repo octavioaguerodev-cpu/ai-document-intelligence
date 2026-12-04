@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import logging
 import uuid
 from contextlib import asynccontextmanager
 from urllib.parse import quote
@@ -55,6 +56,10 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        if settings.seed_demo_on_start:
+            created = _seed_demo_on_start(state)
+            if created:
+                logging.getLogger("app.demo").info("Seeded %s demo documents", created)
         yield
         close = getattr(state.provider, "close", None)
         if callable(close):
@@ -135,6 +140,18 @@ def create_app(
 
     app.state.settings = settings
     return app
+
+
+def _seed_demo_on_start(state: AppState) -> int:
+    from app.services.demo import seed_demo
+
+    with state.db.session() as session:
+        return seed_demo(
+            session,
+            settings=state.settings,
+            storage=state.storage,
+            provider=state.provider,
+        )
 
 
 def _register_spa(app: FastAPI, settings: Settings) -> None:

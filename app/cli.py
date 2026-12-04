@@ -8,14 +8,13 @@
 from __future__ import annotations
 
 import argparse
-import random
 import sys
 
 from app.config import Settings
 from app.db import Base, Database
 from app.repository import list_documents
+from app.services.demo import seed_demo as seed_demo_service
 from app.services.extraction import ExtractionPipeline
-from app.services.ingest import ingest_upload
 from app.services.llm.factory import build_provider
 from app.services.storage import LocalStorage
 
@@ -35,50 +34,24 @@ def init_db(settings: Settings) -> int:
 
 
 def seed_demo(settings: Settings, *, count: int = 4) -> int:
-    # Imported lazily so the CLI stays cheap for init-db.
-    from scripts.generate_dataset import build_document
-    from scripts.invoice_pdf import render_invoice
-
-    variants = [
-        "classic_iva21",
-        "inconsistent",
-        "no_text",
-        "credit",
-        "pipe",
-        "missing_total",
-        "usd",
-        "receipt",
-        "injection",
-        "discount",
-    ]
-    variants = variants[: max(1, min(count, len(variants)))]
-
     database = _database(settings)
     storage = LocalStorage(settings.storage_dir)
     provider = build_provider(settings)
-    rng = random.Random(2025)
 
     with database.session() as session:
-        for index, variant in enumerate(variants, start=1):
-            spec, _expected, _tags = build_document(rng, variant, index)
-            document, duplicate = ingest_upload(
-                session,
-                filename=f"demo-{index:02d}-{variant}.pdf",
-                content_type="application/pdf",
-                data=render_invoice(spec),
-                settings=settings,
-                storage=storage,
-                actor="demo-seed",
-            )
-            if duplicate:
-                print(f"[{index}] duplicate -> {document.id}")
-                continue
-            pipeline = ExtractionPipeline(
-                session=session, settings=settings, storage=storage, provider=provider
-            )
-            outcome = pipeline.process(document, actor="demo-seed")
-            print(f"[{index}] {document.id}  {variant:16} -> {outcome.status.value}")
+        created = seed_demo_service(
+            session,
+            settings=settings,
+            storage=storage,
+            provider=provider,
+            count=count,
+        )
     database.dispose()
+
+    if created:
+        print(f"Seeded {created} demo document(s).")
+    else:
+        print("The database already has documents; nothing to seed.")
     return 0
 
 

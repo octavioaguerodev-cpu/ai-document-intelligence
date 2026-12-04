@@ -61,6 +61,9 @@ class Settings(BaseSettings):
     eval_report_path: Path = Path("eval/report.json")
     # Built Quasar SPA. Served at /app when the directory exists.
     spa_dir: Path = Path("frontend/dist")
+    # Free hosts usually have an ephemeral disk. When the database is empty,
+    # create a few synthetic documents so the demo is useful after a restart.
+    seed_demo_on_start: bool = False
 
     # Security
     secret_key: str = "dev-only-insecure-secret-change-me"
