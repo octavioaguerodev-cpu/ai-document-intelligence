@@ -12,7 +12,6 @@ eval/dataset/
 docs/
 frontend/node_modules/
 frontend/dist/
-frontend/dist-demo/
 *.db
 .env
 .DS_Store

@@ -7,13 +7,10 @@ accounting rules, and routes every record to a person before anything can be exp
 demonstrate the unglamorous part of applied AI: quality control, traceability, failure handling, and
 a repeatable evaluation loop.
 
-**Live demos:**
-
-- **Funcional (backend real):** <https://ai-document-intelligence-wxjq.onrender.com/app/> — corre el
-  motor completo (FastAPI + PyMuPDF + reglas + SQLite) en el plan free de Render. Se duerme tras 15
-  minutos sin uso (la primera carga puede tardar ~1 minuto) y los datos se reinician con el servicio.
-- **Estática (sin backend):** <https://ai-document-intelligence-demo.pages.dev> — la UI con datos
-  sintéticos y acciones simuladas en el navegador, siempre disponible.
+**Live demo (functional, real backend):** <https://ai-document-intelligence-wxjq.onrender.com/app/>
+— runs the full engine (FastAPI + PyMuPDF + validation rules + SQLite) on Render's free plan. It
+sleeps after 15 minutes without traffic (first load can take ~1 minute) and the data resets when the
+service restarts.
 
 ```
 Upload PDF  ->  Extract text  ->  LLM proposes JSON  ->  Normalize  ->  Deterministic rules
@@ -90,9 +87,7 @@ The repository ships two frontends on purpose:
 - `/` — server-rendered **Jinja2 + HTMX** (the original UI, feature-complete).
 - `/app` — **Vue 3 + Quasar** SPA (TypeScript, Pinia, Vue Router) that consumes the same JSON API.
 
-The SPA also has a **static demo build** with synthetic fixtures and no backend, published at
-<https://ai-document-intelligence-demo.pages.dev> (Cloudflare Pages). The **functional demo** runs
-the real Python backend on Render free at
+The functional demo runs the real Python backend on Render free at
 <https://ai-document-intelligence-wxjq.onrender.com/app/>; see [`docs/RENDER.md`](docs/RENDER.md).
 
 The SPA was added as a learning project with one rule: the backend keeps every business rule. It is
@@ -115,12 +110,6 @@ npm install
 npm run dev        # http://localhost:9000/app/
 npm run build      # writes frontend/dist, served by FastAPI at /app
 npm run smoke      # Playwright smoke test against a running backend
-
-# static demo: no backend, synthetic fixtures (base /)
-npm run build:demo # writes frontend/dist-demo
-npx vite preview --mode demo   # http://localhost:4173
-npm run smoke:demo             # Playwright against the demo
-npm run deploy:demo            # requires CLOUDFLARE_ACCOUNT_ID + API token
 ```
 
 Architecture, auth decisions and a reading guide: [`docs/FRONTEND.md`](docs/FRONTEND.md).
@@ -419,9 +408,9 @@ Current state: **187 tests, 91% statement coverage**, including:
 - export: approved-only and formula escaping;
 - evaluation harness end to end.
 
-The Quasar SPA adds browser smoke tests: `cd frontend && npm run smoke` (real backend), `npm run
-smoke:auth` (cookie session) and `npm run smoke:demo` (static demo). They use the installed
-Edge/Chrome channel, so they do not download a browser.
+The Quasar SPA adds browser smoke tests: `cd frontend && npm run smoke` (real backend) and `npm run
+smoke:auth` (cookie session). They use the installed Edge/Chrome channel, so they do not download a
+browser.
 
 ## Design decisions
 
@@ -473,9 +462,9 @@ app/
   web/            Jinja2 templates, HTMX, CSS (classic UI)
   models.py       SQLAlchemy models
   factory.py      application factory + SPA serving
-frontend/         Quasar SPA (Vue 3 + TypeScript), served at /app; static demo build in dist-demo
+frontend/         Quasar SPA (Vue 3 + TypeScript), served at /app
 migrations/       Alembic
-scripts/          dataset generator, evaluation runner, PDF factory, demo fixtures
+scripts/          dataset generator, evaluation runner, PDF factory, Render helper
 tests/            unit, integration, evaluation
 docs/             architecture, decisions, evaluation, frontend, screenshots
 ```

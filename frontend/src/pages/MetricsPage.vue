@@ -8,8 +8,8 @@
         </div>
       </div>
       <q-space />
-      <q-btn v-if="!DEMO_MODE" outline icon="download" label="CSV" href="/api/export.csv" />
-      <q-btn v-if="!DEMO_MODE" outline icon="download" label="JSON" href="/api/export.json" />
+      <q-btn outline icon="download" label="CSV" href="/api/export.csv" />
+      <q-btn outline icon="download" label="JSON" href="/api/export.json" />
     </div>
 
     <q-banner v-if="error" class="bg-red-1 text-red-9 q-mb-md" rounded>
@@ -172,7 +172,7 @@ python -m scripts.run_eval --split holdout</pre>
 import type { QTableProps } from 'quasar'
 import { computed, onMounted, ref } from 'vue'
 
-import { api, DEMO_MODE } from '@/api/client'
+import { api } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import type { MetricsResponse } from '@/api/types'
 import { formatDateTime, formatPercent } from '@/composables/format'

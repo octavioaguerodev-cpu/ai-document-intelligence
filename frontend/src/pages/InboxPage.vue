@@ -9,12 +9,6 @@
       <q-btn outline icon="refresh" label="Actualizar" :loading="store.loading" @click="store.reload()" />
     </div>
 
-    <q-banner v-if="DEMO_MODE" class="bg-indigo-1 text-indigo-9 q-mb-md" rounded dense>
-      <template #avatar><q-icon name="science" /></template>
-      Demo estática con datos sintéticos. Las acciones se simulan en el navegador; el backend real
-      no está corriendo.
-    </q-banner>
-
     <q-banner v-if="store.error" class="bg-red-1 text-red-9 q-mb-md" rounded>
       <template #avatar><q-icon name="error" /></template>
       {{ store.error }}
@@ -30,28 +24,7 @@
             </div>
           </q-card-section>
           <q-card-section class="q-pt-none">
-            <template v-if="DEMO_MODE">
-              <q-file
-                v-model="demoFile"
-                outlined
-                dense
-                accept=".pdf,application/pdf"
-                label="Elegir un PDF"
-                :disable="uploading"
-              />
-              <q-btn
-                class="full-width q-mt-sm"
-                color="primary"
-                unelevated
-                icon="upload_file"
-                label="Subir (demo)"
-                :loading="uploading"
-                :disable="!demoFile"
-                @click="uploadDemo"
-              />
-            </template>
             <q-uploader
-              v-else
               url="/api/documents"
               method="POST"
               field-name="file"
@@ -177,8 +150,6 @@ import { useQuasar } from 'quasar'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { api, DEMO_MODE } from '@/api/client'
-import { errorMessage } from '@/api/errors'
 import type { DocumentSummary } from '@/api/types'
 import StatusChip from '@/components/StatusChip.vue'
 import { formatAmount, formatDateTime } from '@/composables/format'
@@ -189,7 +160,6 @@ const router = useRouter()
 const store = useInboxStore()
 
 const uploading = ref(false)
-const demoFile = ref<File | null>(null)
 
 const columns = [
   { name: 'file', label: 'Archivo', field: 'original_filename', align: 'left', sortable: false },
@@ -280,22 +250,6 @@ function uploadErrorMessage(xhr?: XMLHttpRequest): string {
     // Fall through to the HTTP status message.
   }
   return `La subida falló (HTTP ${xhr.status}).`
-}
-
-async function uploadDemo() {
-  if (!demoFile.value) return
-  uploading.value = true
-  try {
-    const result = await api.uploadDocument(demoFile.value)
-    $q.notify({ type: 'positive', message: 'Documento simulado. Procesando…' })
-    await store.fetch()
-    await store.fetchCounts()
-    await router.push({ name: 'review', params: { id: result.id } })
-  } catch (error) {
-    $q.notify({ type: 'negative', message: errorMessage(error) })
-  } finally {
-    uploading.value = false
-  }
 }
 
 onMounted(() => {
