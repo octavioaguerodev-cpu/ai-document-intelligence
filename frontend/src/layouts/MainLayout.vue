@@ -99,10 +99,6 @@ const session = useSessionStore()
 const drawer = ref(false)
 const provider = ref('……')
 
-const savedTheme = localStorage.getItem('di-dark')
-if (savedTheme === '1') $q.dark.set(true)
-else if (savedTheme === '0') $q.dark.set(false)
-
 watch(
   () => $q.dark.isActive,
   (isActive) => localStorage.setItem('di-dark', isActive ? '1' : '0'),

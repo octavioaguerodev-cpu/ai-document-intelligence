@@ -15,6 +15,10 @@ app.use(Quasar, {
   plugins: { Notify, Dialog, Dark, Loading },
 })
 
+const savedTheme = localStorage.getItem('di-dark')
+if (savedTheme === '1') Dark.set(true)
+else if (savedTheme === '0') Dark.set(false)
+
 app.use(createPinia())
 app.use(router)
 app.mount('#app')
